@@ -9,13 +9,15 @@
     <dimen name="dialpad_button_size_small">50dp</dimen>
     <dimen name="incoming_call_arrow_size">50dp</dimen>
     <dimen name="incoming_call_button_size">72dp</dimen>
-    <dimen name="silence_call_stroke_width">2dp</dimen>
-    <!-- Silence and Block sit as a pair above the answer row; the gap keeps the two 72dp
-         buttons clearly apart without crowding the screen edges. -->
-    <dimen name="incoming_call_pair_gap">40dp</dimen>
-    <!-- An octagon has less room at its flats than a circle, so the glyph sits a touch tighter
-         than the silence bell's bigger_margin. -->
-    <dimen name="block_call_padding">18dp</dimen>
+    <!-- The call screen's round buttons are sized on the UI page (ThemeDimen); these are the columns and
+         gaps they stand in. -->
+    <dimen name="call_decision_column_width">112dp</dimen>
+    <dimen name="call_row_gap">20dp</dimen>
+    <dimen name="call_grid_gap">10dp</dimen>
+    <dimen name="call_controls_padding">14dp</dimen>
+    <dimen name="call_origin_icon_size">28dp</dimen>
+    <dimen name="call_origin_text_size">18sp</dimen>
+    <dimen name="call_notification_origin_icon_size">18dp</dimen>
     <dimen name="block_undo_stroke_width">2dp</dimen>
     <dimen name="block_undo_corner_radius">8dp</dimen>
     <dimen name="call_notification_button_size">40dp</dimen>
@@ -31,11 +33,8 @@
     <dimen name="decline_row_text_size">18sp</dimen>
     <dimen name="decline_body_text_size">16sp</dimen>
     <dimen name="decline_header_text_size">13sp</dimen>
-    <dimen name="caller_avatar_max_size">172dp</dimen>
     <dimen name="end_call_button_margin">34dp</dimen>
     <dimen name="dialpad_bottom_padding">114dp</dimen>
-    <dimen name="call_control_max_height">240dp</dimen>
-    <dimen name="call_control_button_size">72dp</dimen>
     <dimen name="recyclerview_fab_padding">100dp</dimen>
 
     <dimen name="caller_name_text_size">34sp</dimen>

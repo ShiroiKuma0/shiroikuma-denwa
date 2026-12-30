@@ -463,13 +463,10 @@ new screen gets the look without doing anything — and the things to keep when 
 - **Tappable words are pills**: `TextView.asPill()` / `asPlaceholderPill()`, and round buttons are rings,
   never filled discs: `ImageView.asRingButton()` (`extensions/Pills.kt`). The dialpad's call button is a
   ring in `DIALPAD_CALL_BUTTON`; the `DIALPAD_CALL_ICON` slot is gone.
-- **The in-call screen is outlined too** (白い熊, 2026-11-19): accept and decline / end are a green and a
-  red ring with the handset in the same colour (`ic_call_accept.xml`, `ic_call_end.xml`). **The car call
-  screen is the one exception and stays filled** (`ic_car_call_accept.xml`, `ic_car_call_end.xml`): it is
-  read at a glance while driving, where a solid disc is found faster — do not “fix” it; the control buttons are rings (`CallActivity`: an action in `CALL_CONTROL_ACTIVE`, a
-  toggle thick in it when on and thinner in `CALL_CONTROL_INACTIVE` — now a ring colour defaulting to
-  `SWITCH_OFF` — when off); the block button is an outlined octagon; the conference screen's two buttons
-  are thin rings; the dialpad keys are ringed with no tint fill; the snackbar's action is a pill.
+- **The call screen is the exception to “never filled”** — see “Call screen — the poster” below. The car call
+  screen's two discs are filled too (`ic_car_call_accept.xml`, `ic_car_call_end.xml`): they are read at a
+  glance while driving — do not “fix” them. The conference screen's two buttons are thin rings, the dialpad
+  keys are ringed with no tint fill, the snackbar's action is a pill.
 - **A button that deletes is a red pill** (commons sk15): `ConfirmationDialog(…, destructive = true)` or
   `setupDialogStuff(…, destructiveButton = AlertDialog.BUTTON_*)`; the colour is
   the commons role `UiRole.BUTTON_DESTRUCTIVE` (Theme page → Buttons). **A new
@@ -477,6 +474,28 @@ new screen gets the look without doing anything — and the things to keep when 
 - **Commons' own screens** (About, Manage blocked numbers, its Compose dialogs) take the look from the
   same `pillDialogButtons` opt-in since sk15; `outlineAllSwitches()` runs from the app's lifecycle
   callback (`App.kt`), so commons' Views screens are covered as well.
+
+## Call screen — the poster (2026-12-30)
+
+One look for every sister app with calls (電話, 臨電話, Jami); it replaced the outlined in-call screen of
+2026-11-19. **The car screens are not part of it.**
+
+- **The picture is a poster**: whole, never cropped, no frame, fading into the ground, the name over its lower
+  end (`views/PosterView.kt`). No picture: a round stand-in. `views/CallScreenLayout.kt` arranges it: stacked
+  below 600 dp, from there on the picture at the left and text and buttons in a pane at the right.
+  `CallActivity` is upright only when the smallest width is below 600 dp (set in code, not in the manifest).
+- **The text, in order**: name, number, the app's launcher icon and name (**the origin line: which app the call
+  is in — required on every panel for a call**, the notification included; `extensions/AppOrigin.kt`,
+  `call_origin_name`), the SIM badge with its name, then the status, which becomes the running time.
+- **Buttons** are `views/CallButtonView.kt`, a round button with its label. Filled are only Answer, Decline, End
+  and a control that is **on** (accent, icon in the ground's colour); everything else is outlined. Colours are
+  `CALL_*` slots, sizes `ThemeDimen.CALL_*_SIZE`.
+- Ringing: Silence, Message, On speaker (`CallManager.acceptOnSpeaker()`), Block; beneath, Decline and Answer.
+  **A tap answers by default**; the swipe is the Settings switch (`disableSwipeToAnswer`, now true unless set).
+- Running: Mute, Speaker, Keypad, Hold, More (`menu_call_more.xml`: Add call, Manage conference). With two calls
+  Swap stands in Hold's place and Merge beside it. There is no Video: this app has none.
+- **No banner over a screen we raise ourselves**: `CallService` posts an incoming call on the quiet channel when
+  it starts `CallActivity` itself, and on the loud one after 1.5 s if that screen has not come up.
 
 ## Menus are pill menus, with icons coloured by role
 

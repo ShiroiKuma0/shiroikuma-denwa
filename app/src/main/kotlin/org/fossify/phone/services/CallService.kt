@@ -27,6 +27,7 @@ import org.fossify.phone.extensions.keyguardManager
 import org.fossify.phone.extensions.powerManager
 import org.fossify.phone.helpers.CallManager
 import org.fossify.phone.helpers.CallNotificationManager
+import org.fossify.phone.helpers.CallScreenWatch
 import org.fossify.phone.helpers.CallStampRecorder
 import org.fossify.phone.helpers.CarCallMonitor
 import org.fossify.phone.helpers.NoCall
@@ -60,6 +61,8 @@ class CallService : InCallService() {
 
     private var isVolumeWatcherRegistered = false
 
+    private val callScreenWatch = CallScreenWatch()
+
     private val callListener = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             super.onStateChanged(call, state)
@@ -69,7 +72,7 @@ class CallService : InCallService() {
             if (state == Call.STATE_DISCONNECTED || state == Call.STATE_DISCONNECTING) {
                 callNotificationManager.cancelNotification()
             } else {
-                callNotificationManager.setupNotification()
+                callNotificationManager.setupNotification(lowPriority = callScreenWatch.isQuiet(call))
             }
         }
     }
@@ -149,14 +152,14 @@ class CallService : InCallService() {
             else -> true
         }
 
-        callNotificationManager.setupNotification(lowPriority)
-        if (
-            lowPriority
-            || !hasPermission(PERMISSION_POST_NOTIFICATIONS)
-            || !canUseFullScreenIntent()
-        ) {
+        val raisesScreen = lowPriority || !hasPermission(PERMISSION_POST_NOTIFICATIONS) || !canUseFullScreenIntent()
+        callNotificationManager.setupNotification(raisesScreen)
+        if (raisesScreen) {
             try {
                 startActivity(CallActivity.getStartIntent(this))
+                if (isIncoming) {
+                    callScreenWatch.start(call) { callNotificationManager.setupNotification() }
+                }
             } catch (_: Exception) {
                 // seems like startActivity can throw AndroidRuntimeException and
                 // ActivityNotFoundException, not yet sure when and why, lets show a notification
@@ -170,6 +173,7 @@ class CallService : InCallService() {
         call.unregisterCallback(callListener)
         CallStampRecorder.onCallRemoved(this, call)
         handledAccountSelection.remove(call)
+        callScreenWatch.forget(call)
         updateVolumeWatcher()
         val wasPrimaryCall = call == CallManager.getPrimaryCall()
         CallManager.onCallRemoved(call)
@@ -262,6 +266,7 @@ class CallService : InCallService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        callScreenWatch.stop()
         callNotificationManager.cancelNotification()
         if (isVolumeWatcherRegistered) {
             try {

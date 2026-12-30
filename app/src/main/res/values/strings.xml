@@ -130,8 +130,8 @@
     <string name="theme_dialpad_call_icon">Call button icon</string>
     <string name="theme_call_accept">Accept arrow</string>
     <string name="theme_call_decline">Decline arrow</string>
-    <string name="theme_call_control_active">Control button (active)</string>
-    <string name="theme_call_control_inactive">Control button (inactive)</string>
+    <string name="theme_call_control_active">Control that is on (fill)</string>
+    <string name="theme_call_control_inactive">Control that is off (outline and icon)</string>
 
     <!-- The caller block on the call screen (and on the car one): which of the caller's fields it
          shows, in what order and on which lines. See helpers/CallScreenFields. -->
@@ -453,8 +453,8 @@
     <string name="theme_dialpad_letters">Key letters</string>
     <string name="theme_dialpad_input">Typed number</string>
     <string name="theme_dialpad_icon">Clear and keypad icons</string>
-    <string name="theme_call_accept_ring">Accept ring and handset</string>
-    <string name="theme_call_end_ring">Decline / end ring and handset</string>
+    <string name="theme_call_accept_ring">Answer button (fill)</string>
+    <string name="theme_call_end_ring">Decline / End button (fill)</string>
     <string name="theme_call_drag_handle">Drag handle</string>
     <string name="theme_call_button_label">Label under a button</string>
     <string name="theme_call_silence">Silence button</string>
@@ -491,4 +491,28 @@
     <string name="reset_all_colours">Reset all colours</string>
     <string name="reset_all_colours_desc">Puts every colour on this page back on its default: black ground, yellow text and frames, and the settled colours of the icons, rings and badges.</string>
     <string name="reset_all_colours_confirm">Put every colour back on its default?</string>
+
+    <!-- The call screen as a poster (2026-12-30) -->
+    <string name="call_origin_name" translatable="false">白い熊 電話</string>
+    <string name="call_label_answer">Answer</string>
+    <string name="call_label_on_speaker">On speaker</string>
+    <string name="call_accept_speaker">Answer on speaker</string>
+    <string name="call_label_mute">Mute</string>
+    <string name="call_label_speaker">Speaker</string>
+    <string name="call_label_keypad">Keypad</string>
+    <string name="call_label_hold">Hold</string>
+    <string name="call_label_swap">Swap</string>
+    <string name="call_label_merge">Merge</string>
+    <string name="call_label_more">More</string>
+    <string name="call_more_desc">More actions for this call</string>
+    <string name="call_label_end">End</string>
+    <string name="swipe_to_answer_handle">Drag to answer or decline</string>
+    <string name="theme_call_handset">Handset on the filled buttons</string>
+    <string name="theme_call_accept_speaker">“On speaker” button</string>
+    <string name="theme_call_on_icon">Icon of a control that is on</string>
+    <string name="theme_call_origin">App name (which app the call is in)</string>
+    <string name="theme_call_sim_name">SIM name</string>
+    <string name="theme_call_decision_size">Size of Answer, Decline and End</string>
+    <string name="theme_call_control_size">Size of the controls during a call</string>
+    <string name="theme_call_small_size">Size of the small buttons while it rings</string>
 </resources>

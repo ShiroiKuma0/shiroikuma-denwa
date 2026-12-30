@@ -18,6 +18,7 @@ import org.fossify.commons.extensions.setVisibleIf
 import org.fossify.phone.R
 import org.fossify.phone.activities.CallActivity
 import org.fossify.phone.extensions.getRawNumber
+import org.fossify.phone.extensions.ownLauncherIconRes
 import org.fossify.phone.receivers.CallActionReceiver
 
 class CallNotificationManager(private val context: Context) {
@@ -33,6 +34,7 @@ class CallNotificationManager(private val context: Context) {
     private val notificationManager = context.notificationManager
     private val callContactAvatarHelper = CallContactAvatarHelper(context)
 
+    /** [lowPriority]: on the quiet channel, without a banner — for a call whose screen we raise ourselves. */
     @SuppressLint("NewApi")
     fun setupNotification(lowPriority: Boolean = false) {
         getCallContact(context.applicationContext, CallManager.getPrimaryCall()) { callContact ->
@@ -83,6 +85,8 @@ class CallNotificationManager(private val context: Context) {
             val collapsedView = RemoteViews(context.packageName, R.layout.call_notification).apply {
                 setText(R.id.notification_caller_name, callerName)
                 setText(R.id.notification_call_status, context.getString(contentTextId))
+                // which app the call is in, as on the call screen
+                setImageViewResource(R.id.notification_origin_icon, context.ownLauncherIconRes())
                 setVisibleIf(R.id.notification_accept_call, callState == Call.STATE_RINGING)
                 setupDeclineMessageAction(callState)
 

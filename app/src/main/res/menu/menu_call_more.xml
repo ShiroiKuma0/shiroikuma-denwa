@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- More on the call screen; icons and their colours come from MenuPills. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/call_more_add"
+        android:title="@string/call_add" />
+    <item
+        android:id="@+id/call_more_manage"
+        android:title="@string/conference_manage" />
+</menu>

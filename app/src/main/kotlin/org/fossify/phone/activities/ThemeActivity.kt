@@ -313,6 +313,7 @@ class ThemeActivity : SimpleActivity() {
         groupSection("dialpad", ThemeGroup.DIALPAD)
         section("in_call", R.string.theme_group_in_call) {
             slotRowsFor(ThemeGroup.IN_CALL, rowIndent)
+            ThemeDimen.entries.filter { it.group == ThemeGroup.IN_CALL }.forEach { addDimenRow(it, rowIndent) }
             addCallerFieldsSubgroup(primaryColor, subRowIndent)
         }
         groupSection("car", ThemeGroup.CAR)
@@ -1547,9 +1548,8 @@ class ThemeActivity : SimpleActivity() {
         if (dp <= 0) getString(R.string.theme_dp_none) else getString(R.string.theme_dp_value, dp)
 
     private fun openDimenPicker(dimen: ThemeDimen, valueView: TextView) {
-        val options = intArrayOf(0, 1, 2, 3, 4, 5, 6, 8, 10, 12)
         val items = ArrayList<RadioItem>()
-        options.forEach { items.add(RadioItem(it, dpLabel(it))) }
+        dimen.options.sorted().forEach { items.add(RadioItem(it, dpLabel(it))) }
         RadioGroupDialog(this, items, themeDimenDp(dimen)) {
             setThemeDimenDp(dimen, it as Int)
             valueView.text = dpLabel(themeDimenDp(dimen))

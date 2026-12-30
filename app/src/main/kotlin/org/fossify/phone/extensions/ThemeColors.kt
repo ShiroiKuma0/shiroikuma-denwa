@@ -18,6 +18,8 @@ import org.fossify.phone.R
 import org.fossify.phone.helpers.LEGACY_PALETTE_YELLOW
 import org.fossify.phone.helpers.PALETTE_ACCEPT_GREEN
 import org.fossify.phone.helpers.PALETTE_BLUE
+import org.fossify.phone.helpers.PALETTE_CALL_GREEN
+import org.fossify.phone.helpers.PALETTE_CALL_RED
 import org.fossify.phone.helpers.PALETTE_CYAN
 import org.fossify.phone.helpers.PALETTE_DECLINE_RED
 import org.fossify.phone.helpers.PALETTE_DIM_GOLD
@@ -211,24 +213,31 @@ enum class ThemeSlot(
     DIALPAD_ICON("theme_dialpad_icon", ThemeGroup.DIALPAD, R.string.theme_dialpad_icon),
     DIALPAD_CALL_BUTTON("theme_dialpad_call_button", ThemeGroup.DIALPAD, R.string.theme_dialpad_call_button),
 
-    // In-call. The ringing screen: the two rings, the handle dragged between them and its arrows, the
-    // three buttons above them. The call itself: the control rings, the status line, the held call's bar.
+    // In-call. The ringing screen: the two filled buttons with their handset, the handle dragged between
+    // them (with the swipe setting) and its arrows, the four buttons above them. The call itself: the
+    // controls, on and off, the lines about the call, the held call's bar.
     CALL_ACCEPT_RING("theme_call_accept_ring", ThemeGroup.IN_CALL, R.string.theme_call_accept_ring),
     CALL_END_RING("theme_call_end_ring", ThemeGroup.IN_CALL, R.string.theme_call_end_ring),
+    CALL_HANDSET("theme_call_handset", ThemeGroup.IN_CALL, R.string.theme_call_handset),
     CALL_ACCEPT("theme_call_accept", ThemeGroup.IN_CALL, R.string.theme_call_accept),
     CALL_DECLINE("theme_call_decline", ThemeGroup.IN_CALL, R.string.theme_call_decline),
     CALL_DRAG_HANDLE("theme_call_drag_handle", ThemeGroup.IN_CALL, R.string.theme_call_drag_handle),
     CALL_BUTTON_LABEL("theme_call_button_label", ThemeGroup.IN_CALL, R.string.theme_call_button_label),
     CALL_SILENCE("theme_call_silence", ThemeGroup.IN_CALL, R.string.theme_call_silence),
     CALL_MESSAGE("theme_call_message", ThemeGroup.IN_CALL, R.string.theme_call_message),
+    CALL_ACCEPT_SPEAKER("theme_call_accept_speaker", ThemeGroup.IN_CALL, R.string.theme_call_accept_speaker),
     CALL_BLOCK("theme_call_block", ThemeGroup.IN_CALL, R.string.theme_call_block),
     CALL_BLOCK_LABEL("theme_call_block_label", ThemeGroup.IN_CALL, R.string.theme_call_block_label),
     CALL_UNDO_GROUND("theme_call_undo_ground", ThemeGroup.IN_CALL, R.string.theme_call_undo_ground),
     CALL_UNDO_FRAME("theme_call_undo_frame", ThemeGroup.IN_CALL, R.string.theme_call_undo_frame),
     CALL_UNDO_TEXT("theme_call_undo_text", ThemeGroup.IN_CALL, R.string.theme_call_undo_text),
     CALL_CONTROL_ACTIVE("theme_call_control_active", ThemeGroup.IN_CALL, R.string.theme_call_control_active),
+    CALL_ON_ICON("theme_call_on_icon", ThemeGroup.IN_CALL, R.string.theme_call_on_icon),
     CALL_CONTROL_INACTIVE("theme_call_control_inactive", ThemeGroup.IN_CALL, R.string.theme_call_control_inactive),
-    CALL_STATUS("theme_call_status", ThemeGroup.IN_CALL, R.string.theme_call_status),
+    // Which app the call is in, the SIM it goes through, and what it is doing or how long it has run
+    CALL_ORIGIN("theme_call_origin", ThemeGroup.IN_CALL, R.string.theme_call_origin, hasFont = true),
+    CALL_SIM_NAME("theme_call_sim_name", ThemeGroup.IN_CALL, R.string.theme_call_sim_name, hasFont = true),
+    CALL_STATUS("theme_call_status", ThemeGroup.IN_CALL, R.string.theme_call_status, hasFont = true),
     CALL_ON_HOLD("theme_call_on_hold", ThemeGroup.IN_CALL, R.string.theme_call_on_hold),
     CALL_HELD_GROUND("theme_call_held_ground", ThemeGroup.IN_CALL, R.string.theme_call_held_ground),
     CALL_HELD_TEXT("theme_call_held_text", ThemeGroup.IN_CALL, R.string.theme_call_held_text),
@@ -323,16 +332,36 @@ enum class ThemeSlot(
     SIM_TEXT("theme_sim_text", ThemeGroup.SIM, R.string.sim_text_color),
 }
 
+@Suppress("MagicNumber")
+private val LINE_WIDTHS_DP = listOf(0, 1, 2, 3, 4, 5, 6, 8, 10, 12)
+
+// 48 dp is the least a thumb hits reliably; 78 is the family's Answer, Decline and End
+@Suppress("MagicNumber")
+private val BUTTON_SIZES_DP = listOf(48, 52, 56, 60, 64, 68, 72, 78, 84, 90, 96)
+
 // A configurable line thickness (in dp), grouped alongside the color slots in the Theme screen.
 enum class ThemeDimen(
     val key: String,
     val group: ThemeGroup,
     @StringRes val labelRes: Int,
     val defaultDp: Int,
+    // what the picker offers
+    val options: List<Int> = LINE_WIDTHS_DP,
 ) {
     CALL_LOG_DIVIDER_THICKNESS("theme_call_log_divider_thickness", ThemeGroup.CALL_LOG, R.string.theme_call_log_divider_thickness, 1),
     CALL_LOG_DAY_DIVIDER_THICKNESS("theme_call_log_day_divider_thickness", ThemeGroup.CALL_LOG, R.string.theme_call_log_day_divider_thickness, 4),
     CALL_LOG_DATE_UNDERLINE_THICKNESS("theme_call_log_date_underline_thickness", ThemeGroup.CALL_LOG, R.string.theme_call_log_date_underline_thickness, 2),
+
+    // The round buttons of the call screen
+    CALL_DECISION_SIZE(
+        "theme_call_decision_size", ThemeGroup.IN_CALL, R.string.theme_call_decision_size, 78, BUTTON_SIZES_DP
+    ),
+    CALL_CONTROL_SIZE(
+        "theme_call_control_size", ThemeGroup.IN_CALL, R.string.theme_call_control_size, 64, BUTTON_SIZES_DP
+    ),
+    CALL_SMALL_SIZE(
+        "theme_call_small_size", ThemeGroup.IN_CALL, R.string.theme_call_small_size, 56, BUTTON_SIZES_DP
+    ),
 }
 
 /** The effective thickness (dp) for a dimen: the user override, otherwise its default. */
@@ -412,17 +441,20 @@ private fun Context.themeDefault(slot: ThemeSlot): Int = when (slot) {
     ThemeSlot.DIALPAD_DIGIT, ThemeSlot.DIALPAD_LETTERS, ThemeSlot.DIALPAD_INPUT, ThemeSlot.DIALPAD_ICON ->
         themeColor(ThemeSlot.TEXT)
 
-    // In-call: the rings are pure green and red; the arrows, "on hold" and the block octagon the softer
-    // pair; the rest follows accent, text and background
-    ThemeSlot.CALL_ACCEPT_RING -> PALETTE_GREEN
-    ThemeSlot.CALL_END_RING -> PALETTE_RED
+    // In-call: Answer and Decline / End are filled in a deep green and red that carry a white handset; the
+    // arrows, "on hold" and the block button the softer pair; the rest follows accent, text and background
+    ThemeSlot.CALL_ACCEPT_RING -> PALETTE_CALL_GREEN
+    ThemeSlot.CALL_END_RING -> PALETTE_CALL_RED
+    ThemeSlot.CALL_HANDSET -> PALETTE_DISC_GLYPH
+    ThemeSlot.CALL_ON_ICON -> themeColor(ThemeSlot.BACKGROUND)
     ThemeSlot.CALL_ACCEPT -> PALETTE_ACCEPT_GREEN
     ThemeSlot.CALL_DECLINE -> PALETTE_DECLINE_RED
     // both wore the decline colour before they had roles of their own, and still follow it
     ThemeSlot.CALL_ON_HOLD, ThemeSlot.CALL_BLOCK -> themeColor(ThemeSlot.CALL_DECLINE)
     ThemeSlot.CALL_DRAG_HANDLE, ThemeSlot.CALL_BUTTON_LABEL, ThemeSlot.CALL_STATUS, ThemeSlot.CALL_HELD_TEXT,
-        ThemeSlot.CALL_ICON -> themeColor(ThemeSlot.TEXT)
-    ThemeSlot.CALL_SILENCE, ThemeSlot.CALL_MESSAGE, ThemeSlot.CALL_BLOCK_LABEL, ThemeSlot.CALL_UNDO_FRAME,
+        ThemeSlot.CALL_ORIGIN, ThemeSlot.CALL_SIM_NAME, ThemeSlot.CALL_ICON -> themeColor(ThemeSlot.TEXT)
+    ThemeSlot.CALL_SILENCE, ThemeSlot.CALL_MESSAGE, ThemeSlot.CALL_ACCEPT_SPEAKER,
+        ThemeSlot.CALL_BLOCK_LABEL, ThemeSlot.CALL_UNDO_FRAME,
         ThemeSlot.CALL_UNDO_TEXT, ThemeSlot.CALL_AVATAR_GROUND, ThemeSlot.CALL_SEND -> themeColor(ThemeSlot.PRIMARY)
     ThemeSlot.CALL_UNDO_GROUND -> themeColor(ThemeSlot.BACKGROUND)
     ThemeSlot.CALL_HELD_GROUND -> PALETTE_HELD_SHADE
@@ -440,8 +472,8 @@ private fun Context.themeDefault(slot: ThemeSlot): Int = when (slot) {
 
     ThemeSlot.EMPTY_LIST_TEXT, ThemeSlot.FASTSCROLLER_LETTERS, ThemeSlot.LIST_HANDLE, ThemeSlot.CONFERENCE_NAME ->
         themeColor(ThemeSlot.TEXT)
-    ThemeSlot.CALL_CONTROL_ACTIVE -> themeColor(ThemeSlot.PRIMARY)
-    ThemeSlot.CALL_CONTROL_INACTIVE -> themeColor(ThemeSlot.SWITCH_OFF) // a ring's colour now, not a fill
+    // a control that is on is filled, one that is off outlined — so both can wear the accent
+    ThemeSlot.CALL_CONTROL_ACTIVE, ThemeSlot.CALL_CONTROL_INACTIVE -> themeColor(ThemeSlot.PRIMARY)
 
     // The caller block: the name shapes read as the headline, everything under them as its detail
     ThemeSlot.CALL_DISPLAY_NAME, ThemeSlot.CALL_SURNAME_FIRST, ThemeSlot.CALL_FIRST_SURNAME,

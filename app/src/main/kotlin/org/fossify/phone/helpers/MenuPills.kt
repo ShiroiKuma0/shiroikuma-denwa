@@ -72,6 +72,10 @@ object MenuPills {
         R.id.create_new_contact to Spec(R.drawable.ic_plus_vector, ThemeSlot.MENU_ROLE_CONTACT, opens = true),
         R.id.clear_call_history to Spec(R.drawable.ic_delete_vector, ThemeSlot.MENU_ROLE_DELETE),
 
+        // More on the call screen
+        R.id.call_more_add to Spec(R.drawable.ic_add_call_vector, ThemeSlot.MENU_ROLE_CALL, opens = true),
+        R.id.call_more_manage to Spec(R.drawable.ic_people_vector, ThemeSlot.MENU_ROLE_CONTACT, opens = true),
+
         // Settings, the dialpad and commons' blocked-numbers screen
         R.id.calling_accounts to Spec(R.drawable.ic_sim_vector, ThemeSlot.MENU_ROLE_CALL, opens = true),
         R.id.add_number_to_contact to Spec(R.drawable.ic_plus_vector, ThemeSlot.MENU_ROLE_CONTACT, opens = true),

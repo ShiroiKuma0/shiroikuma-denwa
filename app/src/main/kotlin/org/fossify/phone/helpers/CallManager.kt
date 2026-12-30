@@ -33,6 +33,9 @@ class CallManager {
         // hardware volume keys) — the call itself keeps ringing for the caller
         private var ringerSilenced = false
 
+        // the call answered with "On speaker": the route can only be set once it runs
+        private var speakerCall: Call? = null
+
         fun onCallAdded(call: Call) {
             this.call = call
             calls.add(call)
@@ -129,6 +132,7 @@ class CallManager {
         }
 
         private fun updateState() {
+            routeAnsweredCall()
             val primaryCall = when (val phoneState = getPhoneState()) {
                 is NoCall -> null
                 is SingleCall -> phoneState.call
@@ -165,6 +169,24 @@ class CallManager {
 
         fun accept() {
             call?.answer(VideoProfile.STATE_AUDIO_ONLY)
+        }
+
+        /** Answers with the loudspeaker on. */
+        fun acceptOnSpeaker() {
+            speakerCall = call
+            accept()
+        }
+
+        private fun routeAnsweredCall() {
+            val answered = speakerCall ?: return
+            when (answered.getStateCompat()) {
+                Call.STATE_ACTIVE -> {
+                    speakerCall = null
+                    setAudioRoute(CallAudioState.ROUTE_SPEAKER)
+                }
+
+                Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> speakerCall = null
+            }
         }
 
         fun reject() {

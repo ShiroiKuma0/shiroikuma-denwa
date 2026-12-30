@@ -172,7 +172,6 @@
             android:exported="false"
             android:label="@string/ongoing_call"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
             android:showOnLockScreen="true" />
 
         <!-- Our call screen for a call Telecom handed to somebody else's in-call UI (Android Auto

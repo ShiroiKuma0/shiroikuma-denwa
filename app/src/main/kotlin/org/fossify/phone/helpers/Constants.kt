@@ -79,6 +79,9 @@ const val PALETTE_ACCEPT_GREEN = 0xFF88D168.toInt()
 const val PALETTE_DECLINE_RED = 0xFFEF5350.toInt()
 // Something is missing (no backup directory, a refused permission): a red of its own, lighter than delete
 const val PALETTE_WARNING = 0xFFFF5252.toInt()
+// The call screen's filled buttons, the same in every sister app with calls (白い熊, 2026-12-30)
+const val PALETTE_CALL_GREEN = 0xFF00A550.toInt()
+const val PALETTE_CALL_RED = 0xFFD50000.toInt()
 // The car call screen's filled discs and the notification's handsets, with the glyph drawn on a disc
 const val PALETTE_DISC_GREEN = 0xFF50A43B.toInt()
 const val PALETTE_DISC_RED = 0xFFD32F2F.toInt()
