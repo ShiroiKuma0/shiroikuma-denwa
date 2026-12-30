@@ -2,12 +2,30 @@
 
 Fork-only changes, newest first. Upstream Fossify Phone's own changelog stays in `CHANGELOG.md`.
 
-## Unreleased
+## 1.11.1+2026-11-18.01-51.gb41e524c+134 — 2026-12-30
 
 ### 白い熊 電話
 
+Built on the same upstream commit as 1.11.1+132, `b41e524c` (2026-11-18), and on shiroikuma-commons 7.1.3-sk4;
+nothing new from upstream. Covers builds +133 and +134.
+
 - The version carries the upstream commit it is built on: `<upstream version>+<date>.<time>.g<commit>+<build>`, for
   example `1.11.1+2026-11-18.01-51.gb41e524c+133`. The version code is a plain number, one higher with every build.
+- **A new call screen, the same in every sister app with calls.** The caller's picture is a poster: whole, without a
+  frame, fading into the ground, with the name over its lower end; without a picture there is a round stand-in.
+  Unfolded, the picture stands at the left and the name and buttons at the right, and the screen may be turned.
+- **The call screen says which app the call is in**: the launcher icon and the name, also in the notification.
+- **Answer, Decline and End are filled** green and red with a white handset; a control that is on is filled in the
+  accent, everything else is outlined. Every button has a label.
+- **On speaker** answers the call with the loudspeaker on. **More** holds Add call and Manage conference; with two
+  calls Swap and Merge stand in the second row.
+- **A tap answers a call by default.** The swipe is a switch in Settings.
+- **No banner over the call screen** when the app raises that screen itself; if the screen has not come up after
+  1.5 s, the banner is shown.
+- UI page: colours for the handset, “On speaker”, the icon of a control that is on, the app name and the SIM name
+  (the last two and the status line with fonts), and three button sizes.
+- The Japanese translation is complete again: 151 older strings were still in English. “Is calling” on the call
+  screen reads 着信中… now.
 
 ## 1.11.1+132 — 2026-11-26
 

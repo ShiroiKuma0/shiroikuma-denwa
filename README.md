@@ -10,7 +10,7 @@ A fork of [Fossify Phone](https://github.com/FossifyOrg/Phone) with **major addi
 
 Installs **side‑by‑side** with Fossify Phone (app id `shiroikuma.denwa`).
 
-**📥 Latest release: [`1.11.1+132`](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases)
+**📥 Latest release: [`1.11.1+2026-11-18.01-51.gb41e524c+134`](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases)
 
 </div>
 
@@ -33,6 +33,16 @@ Plug into Android Auto and Telecom hands the in-call UI to the car. Useful on th
 So this fork puts its own call screen on the phone for the whole of such a call: the contact's photo full width, their name, the number properly formatted, the SIM badge, the running duration, and a hang-up target big enough to hit without looking away from the road. An ongoing notification carries the same hang-up for when something else is in front.
 
 The trick is *when* it decides. An app that waits to find out the car took the call is, by then, a background app — and a background app may start neither a service nor a screen. So the decision is made at the instant of dialling, while the tap is still being handled: the app asks Android Auto whether it is projecting, and commits there and then. If Telecom turns out to hand the call over after all, the screen withdraws by itself.
+
+---
+
+## 🖼️ The caller as a poster
+
+The caller's picture is shown **whole**, without a frame, fading into the black with the name over its lower end.
+Unfold the phone and the picture moves to the left, the name and the buttons to the right. Under the name the
+screen says **which app the call is in** — its icon and name — and which SIM it came in on. Every button is
+labelled; *Answer*, *Decline* and *End* are solid green and red, and a control that is on is filled, so its state
+is read at a glance. **On speaker** answers with the loudspeaker already on. A tap answers; the swipe is a setting.
 
 ---
 
@@ -90,7 +100,7 @@ Not every call you want to take is one you want to hear. A **Silence** button si
 
 ## 💬 Can't talk? Decline with a text — from the SIM they called
 
-A **Message** button sits between *Silence* and *Block* on the incoming‑call screen, and on the
+A **Message** button sits beside *Silence* on the incoming‑call screen, and on the
 ringing notification too. One tap **silences the ringing at once** and opens your replies: the
 caller's own first, under "For <name>", then the general ones, and a box at the bottom for writing
 something new. Pick one, or type and send, and the call is declined and the caller gets the text.
@@ -112,12 +122,11 @@ before choosing and the call simply keeps ringing — silently.
 
 Declining a nuisance call leaves the number free to ring again a minute later, and blocking it used
 to mean letting the call ring out, opening Recents, long‑pressing the entry and picking *Block
-number*. A **Block** button now sits beside *Silence* and *Message* on the incoming‑call screen: one tap hangs up
+number*. A **Block** button now sits in the same row on the incoming‑call screen: one tap hangs up
 **and** adds the caller to the blocked list.
 
-It is a red octagon — the stop‑sign silhouette, and the only control on that screen which is not a
-circle, because it is the one button whose effect outlives the call and must never be taken for
-*Decline* by a thumb moving fast. An **undo bar** follows for six seconds in case it was, and the
+It is a red ring at the far end of the small buttons, away from *Decline*. An **undo bar** follows for six
+seconds in case it was tapped by mistake, and the
 button quietly disappears for callers who withhold their number, since there is nothing to block.
 
 ---
