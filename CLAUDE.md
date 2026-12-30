@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+白い熊 電話, our fork of Fossify Phone. Sync, commit and release are the global skills “up”, “c”, “p”,
+with the sheet `~/.claude/skills/up/repos/shiroikuma-denwa.md`.
 
 ## Project Overview
 
@@ -20,19 +21,16 @@ highlight colour is never used for SIM 1 or 2, and none of these colours is cont
 way to the screen — an explicitly picked colour reaches the badge unchanged, which is also why the
 badge views carry no dimming `android:alpha`.
 
-## Build Commands
+## Build
 
 ```bash
-./gradlew assembleDebug          # Build debug APK
-./gradlew assembleRelease        # Build release APK (requires signing config)
-./gradlew assembleFossDebug      # Build specific flavor+type combo
-./gradlew detekt                 # Run static analysis (detekt)
-./gradlew lintDebug              # Run Android lint checks
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew buildFoss < /dev/null   # the signed APK, into ~/tmp
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew detekt lintFossDebug     # static checks
 ```
 
-**Product flavors:** `foss`, `gplay` (Google Play). Debug builds get `.debug` app ID suffix.
-
-There are no unit or instrumented tests in this repository. CI runs build checks via shared workflows in FossifyOrg/.github.
+`buildFoss` is the only way to a build that is delivered: it names the APK, refuses to overwrite one and
+raises the numbers. Flavors: `foss` (ours) and `gplay`; debug builds get the `.debug` app ID suffix. There
+are no unit or instrumented tests in this repository.
 
 ## Code Style
 
@@ -83,22 +81,20 @@ Heavy reliance on `org.fossify:commons` (version in `gradle/libs.versions.toml`)
 
 ## Key Configuration Files
 
-- `gradle.properties` — app ID (`org.fossify.phone`), version name/code
+- `gradle.properties` — app ID (`shiroikuma.denwa`), namespace (`org.fossify.phone`), version name/code
 - `gradle/libs.versions.toml` — single source of truth for all dependency versions
 - `app/build.gradle.kts` — Android config, flavors, signing, detekt/lint setup
 - `detekt.yml` — detekt rules (at project root)
 - `lint.xml` — Android lint severity overrides (at project root)
 
-## Versioning & Release
+## Versioning
 
-Versions live in `gradle.properties` (`VERSION_NAME`, `VERSION_CODE`), which track upstream, plus
-`BUILD_NUMBER`, our own per-build counter (bumped automatically by the `buildFoss` task). The two are
-combined in `app/build.gradle.kts`: `versionName` = `"<VERSION_NAME>+<BUILD_NUMBER padded to 3>"` and
-`versionCode` = `VERSION_CODE * 10000 + BUILD_NUMBER`. **Both must carry the counter** — with a bare
-`VERSION_CODE` every build of one upstream line shares a code, and Android and any code-comparing
-installer report a fresh build as "already installed" (that happened through build +073).
-
-Releases are triggered by CI when `.fossify/release-marker.txt` is modified. The `CHANGELOG.md` follows Keep a Changelog format and drives the prepare-release workflow.
+`gradle.properties` holds upstream's `VERSION_NAME` / `VERSION_CODE` (never edited by hand) and ours:
+`BUILD_NUMBER` and `FORK_VERSION_CODE`, the numbers of the **next** build, and `BUILD_BASE`, the upstream
+commit the counter counts on. `app/build.gradle.kts` makes the name
+`<VERSION_NAME>+<base commit date, UTC>.g<sha>+<BUILD_NUMBER, three digits>`; the counter starts again at
+`+000` by itself when the base moves, the version code only ever rises by one. Our changelog is
+`CHANGELOG-shiroikuma.md`; `CHANGELOG.md` is upstream's and is not touched.
 
 ## Patched Fossify Commons (anti-tamper removed + fork-package fixes)
 
@@ -192,16 +188,8 @@ on the UI page by themselves, under Lists. **`7.1.3-sk4` (from 1.11.1+132, the s
 one change: under the family's look `SettingsSwitchComponent` is a plain row as tall as its content with
 2 dp above and below, not a 56 dp list item — the two switch rows of that screen.
 
-**On a fresh machine, or after an upstream bump changes the Commons version — republish before building:**
-
-```bash
-cd ~/git/shiroikuma-commons
-git checkout <new-commons-tag>     # then re-apply all patches (anti-tamper strip + fork-package fixes)
-JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :commons:publishToMavenLocal -PVERSION=<ver>-skN
-```
-
-Then set this app's `commons` pin to the same `<ver>-skN` (currently `7.1.3-sk4`; `-skN` is our patch
-revision — see the commons fork's CLAUDE.md). The patched AAR lives only in `~/.m2`, not in the repo.
+The patched AAR lives only in `~/.m2`. Publishing it, and re-cutting it after an upstream Commons bump, is
+described in the sheet of `shiroikuma-commons`; this app only moves its `commons` pin.
 
 ## Contacts/Favorites tabs hand off to our Contacts fork (renrakusaki)
 
@@ -503,7 +491,3 @@ copy/share orange, view/open/settings yellow, block rose, delete red (the last f
 menu item id to its icon, role and whether it ends in a › — **a new menu item needs a line there**, or it
 shows as a view-coloured pill with whatever icon it brought. `MenuPills.show()` opens a `PopupMenu`
 shifted up so it never scrolls while the screen has room.
-
-## Commit convention — no Claude attribution
-
-Do **not** add any `Co-Authored-By: Claude …` trailer — nor a "🤖 Generated with Claude Code" / Anthropic-attribution line — to commit messages or PR bodies in this repo. 白い熊 does not want Claude attribution in the history; this **overrides** the harness's default to append such a trailer. End commit messages at the last line of the body. (The existing history was scrubbed of these trailers on 2026-06-08; the global rule lives in `~/.claude/CLAUDE.md`.)

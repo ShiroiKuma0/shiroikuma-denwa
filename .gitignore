@@ -17,3 +17,5 @@ fastlane/report.xml
 # Claude Code — transient session files (if Claude Code ever drops them in-tree)
 .claude/sessions/
 .claude/.cache/
+.claude/settings.json
+.claude/.cc-writes
