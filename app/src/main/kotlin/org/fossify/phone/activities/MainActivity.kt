@@ -30,7 +30,6 @@ import com.google.android.material.snackbar.Snackbar
 import me.grantland.widget.AutofitHelper
 import org.fossify.commons.dialogs.ChangeViewTypeDialog
 import org.fossify.commons.dialogs.ConfirmationDialog
-import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.*
@@ -42,7 +41,7 @@ import org.fossify.phone.R
 import org.fossify.phone.adapters.ViewPagerAdapter
 import org.fossify.phone.databinding.ActivityMainBinding
 import org.fossify.phone.dialogs.ChangeSortingDialog
-import org.fossify.phone.dialogs.FilesAccessRequest
+import org.fossify.commons.filedialog.FilesAccess
 import org.fossify.phone.dialogs.FilterContactSourcesDialog
 import org.fossify.phone.dialogs.PendingRestoreDialog
 import org.fossify.phone.extensions.clearMissedCalls
@@ -101,7 +100,6 @@ class MainActivity : SimpleActivity() {
             onNotDefaultDialer = { launchSetDefaultDialerIntent() }
         )
     }
-    private val filesAccess by lazy { FilesAccessRequest(this) }
     private var pendingRestoreDialog: PendingRestoreDialog? = null
     // A tab renrakusaki's bottom bar asked us to open, as a page position; consumed by the first tab
     // selection that runs after the launch, so a cold start lands on it instead of the default tab.
@@ -118,7 +116,7 @@ class MainActivity : SimpleActivity() {
         appLaunched(BuildConfig.APPLICATION_ID)
         requestedTab = takeRequestedTab()
         takeRecentsFilter()
-        if (savedInstanceState == null) takeStartByHand()
+        askForFilesAccess()
         setupOptionsMenu()
         refreshMenuItems()
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.mainTabsHolder))
@@ -228,7 +226,7 @@ class MainActivity : SimpleActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        takeStartByHand()
+        askForFilesAccess()
         takeRequestedTab()?.let { binding.mainTabsHolder.getTabAt(it)?.select() }
         takeRecentsFilter()
     }
@@ -279,7 +277,6 @@ class MainActivity : SimpleActivity() {
     override fun onDestroy() {
         super.onDestroy()
         EventBus.getDefault().unregister(this)
-        filesAccess.onDestroyed()
     }
 
     private fun refreshMenuItems() {
@@ -841,15 +838,10 @@ class MainActivity : SimpleActivity() {
     // arriving when the 電話 tab on their copy of the shared bar is tapped. Consumed on read, and honored
     // only for a
     // tab that stays in the dialer — a request for Contacts or Favorites would bounce us straight back out.
-    // Only an opening from the launcher: not a sister app's tab, nor a request from another app
-    private fun takeStartByHand() {
-        if (intent.getBooleanExtra(STARTED_BY_HAND, false)) filesAccess.onStarted()
-        intent.removeExtra(STARTED_BY_HAND)
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        filesAccess.onFocusChanged(hasFocus)
+    // Only an opening from the launcher: not a sister app's tab, nor a request from another app. The mark stays on the intent:
+    // when the screen is rebuilt under the open question, the commons ask it again, and otherwise once for each start.
+    private fun askForFilesAccess() {
+        if (intent.getBooleanExtra(STARTED_BY_HAND, false)) FilesAccess.askAtStart(this, R.string.files_access_start_why)
     }
 
     private fun takeRequestedTab(): Int? {

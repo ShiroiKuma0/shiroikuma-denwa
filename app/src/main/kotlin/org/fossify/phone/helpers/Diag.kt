@@ -18,7 +18,7 @@ import java.util.Locale
 import java.util.TreeMap
 import org.fossify.phone.BuildConfig
 import org.fossify.phone.R
-import org.fossify.phone.filedialog.SkFiles
+import org.fossify.commons.filedialog.SkFiles
 import org.fossify.phone.receivers.DiagReceiver
 
 /**

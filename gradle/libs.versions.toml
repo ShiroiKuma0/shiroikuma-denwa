@@ -6,14 +6,10 @@ kotlinxSerializationJson = "1.11.0"
 #Detekt
 detekt = "1.23.8"
 detektCompose = "0.4.28"
-#Compose
-compose = "1.7.6"
-composeActivity = "1.12.4"
-composeMaterial3 = "1.4.0"
 #Eventbus
 eventbus = "3.3.1"
 #Fossify
-commons = "7.1.3-sk4"  # shiroikuma: patched Commons (anti-tamper removed + fork-package fixes + black/yellow CAB & menus + styled toasts + shared swipe to call & call formats), from mavenLocal
+commons = "7.1.3-sk12"  # shiroikuma: patched Commons (anti-tamper removed + fork-package fixes + black/yellow CAB & menus + styled toasts + shared swipe to call & call formats), from mavenLocal
 #Gradle
 gradlePlugins-agp = "9.4.1"
 #AndroidX
@@ -30,11 +26,6 @@ app-build-javaVersion = "VERSION_17"
 app-build-kotlinJVMTarget = "17"
 [libraries]
 #Compose
-# The versions the commons ask for; the file dialog is written in Compose
-compose-activity = { module = "androidx.activity:activity-compose", version.ref = "composeActivity" }
-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
-compose-material-icons = { module = "androidx.compose.material:material-icons-extended", version.ref = "compose" }
-compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "composeMaterial3" }
 compose-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "detektCompose" }
 #Fossify
 fossify-commons = { module = "org.fossify:commons", version.ref = "commons" }

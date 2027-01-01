@@ -8,7 +8,6 @@ import java.time.format.DateTimeFormatter
 
 plugins {
     alias(libs.plugins.android)
-    alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.detekt)
 }
@@ -101,7 +100,6 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
-        compose = true
     }
 
     buildTypes {
@@ -208,10 +206,6 @@ tasks.register("buildFoss") {
 dependencies {
     implementation(libs.fossify.commons)
     implementation(libs.androidx.documentfile)
-    implementation(libs.compose.activity)
-    implementation(libs.compose.foundation)
-    implementation(libs.compose.material.icons)
-    implementation(libs.compose.material3)
     implementation(libs.indicator.fast.scroll)
     implementation(libs.autofit.text.view)
     implementation(libs.kotlinx.serialization.json)

@@ -51,12 +51,12 @@ import org.fossify.phone.extensions.isCallRedirectionRoleHeld
 import org.fossify.phone.extensions.launchAccountsConfiguration
 import org.fossify.phone.extensions.restyleSettingsPage
 import org.fossify.phone.extensions.themeColor
-import org.fossify.phone.filedialog.OpenFile
-import org.fossify.phone.filedialog.OpenRequest
-import org.fossify.phone.filedialog.SaveFile
-import org.fossify.phone.filedialog.SaveRequest
-import org.fossify.phone.filedialog.SkFileKind
-import org.fossify.phone.filedialog.SkFiles
+import org.fossify.commons.filedialog.OpenFile
+import org.fossify.commons.filedialog.OpenRequest
+import org.fossify.commons.filedialog.SaveFile
+import org.fossify.commons.filedialog.SaveRequest
+import org.fossify.phone.helpers.AppFiles
+import org.fossify.commons.filedialog.SkFiles
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.models.RecentCall
 
@@ -494,13 +494,13 @@ class SettingsActivity : SimpleActivity() {
     private fun setupCallsExport() {
         binding.settingsExportCallsHolder.setOnClickListener {
             val name = "call_history_${getCurrentFormattedDateTime()}.json"
-            saveDocument.launch(SaveRequest(R.string.export_call_history, SkFileKind.CALL_HISTORY, name))
+            saveDocument.launch(SaveRequest(R.string.export_call_history, AppFiles.CALL_HISTORY, name))
         }
     }
 
     private fun setupCallsImport() {
         binding.settingsImportCallsHolder.setOnClickListener {
-            getContent.launch(OpenRequest(R.string.sk_files_import_calls, SkFileKind.CALL_HISTORY))
+            getContent.launch(OpenRequest(R.string.sk_files_import_calls, AppFiles.CALL_HISTORY))
         }
     }
 

@@ -44,15 +44,6 @@ const val CALL_DIVIDER_MIGRATED = "call_divider_migrated"
 const val SLOTS_MOVED_TO_ROLES = "slots_moved_to_roles"
 const val MENU_SLOTS_MOVED_TO_ROLES = "menu_slots_moved_to_roles"
 const val UI_SECTION_ORDER = "theme_ui_section_order"
-// Under "theme_", so that they travel in the Appearance part of the export; the names are stored: never rename one.
-const val FILE_FILTER_LAYOUT = "theme_file_filter_layout"
-const val TAG_LIST_PATH = "theme_tag_list_path"
-
-// The share dialog (sharedialog/), JSON lists; under "theme_" for the same reason, and stored: never rename one.
-const val SHARE_ORDER = "theme_share_order"
-const val SHARE_LINKS = "theme_share_links"
-const val SHARE_HIDDEN = "theme_share_hidden"
-const val SHARE_EDITS = "theme_share_edits"
 const val UI_SECTIONS_OPEN = "theme_ui_sections_open"
 // Unknown foreign callers do not ring, and the countries whose callers ring anyway (helpers/ForeignCalls);
 // unknown callers are looked up online (helpers/OnlineLookup). Stored keys: never rename them.
@@ -102,17 +93,11 @@ const val PALETTE_DISC_RED = 0xFFD32F2F.toInt()
 const val PALETTE_DISC_GLYPH = 0xFFFFFFFF.toInt()
 const val PALETTE_NOTIFICATION_GREY = 0xFF757575.toInt()
 // The bar of a held call on the call screen: a faint shade over the background
-// The file dialog: the family's settled orange, rose and two blues, and the grey of "other files"
-const val PALETTE_ORANGE = 0xFFFF8000.toInt()
-const val PALETTE_ROSE = 0xFFFF3D7F.toInt()
-const val PALETTE_HEAVY_BLUE = 0xFF0066FF.toInt()
-const val PALETTE_LIGHT_BLUE = 0xFF00B0FF.toInt()
 // The swatches of the share pill's editor, the same in every sister app; what is chosen is stored as its colour
 val SHARE_SWATCHES = intArrayOf(
     0xFF3399FF.toInt(), PALETTE_YELLOW, PALETTE_DIM_YELLOW, 0xFFFF2222.toInt(), 0xFFFF8800.toInt(),
     0xFF33DD33.toInt(), 0xFF00DDEE.toInt(), 0xFFFFFFFF.toInt(),
 )
-const val PALETTE_OTHER_GREY = 0xFF9E9E9E.toInt()
 const val PALETTE_HELD_SHADE = 0x37000000
 // The material yellow PALETTE_YELLOW used to be; persisted colors carrying its RGB are rewritten
 // once at startup (see migrateToPureYellowIfNeeded)

@@ -37,7 +37,8 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isRPlus
 import org.fossify.phone.BuildConfig
 import org.fossify.phone.R
-import org.fossify.phone.filedialog.SkFiles
+import org.fossify.commons.filedialog.SkFiles
+import org.fossify.phone.extensions.migrateDialogColorsToRoles
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -320,7 +321,7 @@ object SettingsExport {
         val delete: () -> Unit,
     )
 
-    /** The configured export directory — a real path, or the tree Android's picker gave —, or null when none was ever picked. */
+    /** The configured export directory — a real path, or a tree Android's picker gave before +140 —, or null when none was ever picked. */
     fun configuredDir(context: Context): DocumentFile? =
         configuredDirUri(context)?.let { SkFiles.document(context, it) }
 
@@ -469,6 +470,8 @@ object SettingsExport {
                 }
             }
         }
+        // An older backup brings the colours of the two dialogs under their former keys.
+        context.migrateDialogColorsToRoles()
         // Held first: whatever else this restore did, what it could NOT do yet is the line to read.
         val summary = held + parts
         return if (summary.isEmpty()) context.getString(R.string.eim_import_none) else summary.joinToString("・")

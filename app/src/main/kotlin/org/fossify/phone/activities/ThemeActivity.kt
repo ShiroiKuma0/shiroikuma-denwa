@@ -100,15 +100,16 @@ import org.fossify.phone.extensions.showFontSample
 import org.fossify.phone.extensions.simColor
 import org.fossify.phone.extensions.themeColor
 import org.fossify.phone.extensions.themeDimenDp
-import org.fossify.phone.filedialog.ChooseDirectory
-import org.fossify.phone.filedialog.DirectoryRequest
-import org.fossify.phone.filedialog.OpenFile
-import org.fossify.phone.filedialog.OpenRequest
-import org.fossify.phone.filedialog.SaveFile
-import org.fossify.phone.filedialog.SaveRequest
-import org.fossify.phone.filedialog.SkFileKind
-import org.fossify.phone.filedialog.SkFiles
-import org.fossify.phone.sharedialog.ShareDialog
+import org.fossify.commons.filedialog.ChooseDirectory
+import org.fossify.commons.filedialog.DirectoryRequest
+import org.fossify.commons.filedialog.OpenFile
+import org.fossify.commons.filedialog.OpenRequest
+import org.fossify.commons.filedialog.SaveFile
+import org.fossify.commons.filedialog.SaveRequest
+import org.fossify.commons.filedialog.SkFileKind
+import org.fossify.commons.filedialog.SkFiles
+import org.fossify.commons.extensions.openShare
+import org.fossify.phone.helpers.AppFiles
 import org.fossify.phone.helpers.CallFieldEntry
 import org.fossify.phone.helpers.CallScreenConfig
 import org.fossify.phone.helpers.DeclineMessagesPrefs
@@ -327,7 +328,7 @@ class ThemeActivity : SimpleActivity() {
         section("decline", R.string.sk_decline_settings) { addDeclineMessagesSection(primaryColor) }
         section("callers", R.string.unknown_callers_section) { addUnknownCallersRows(subRowIndent) }
         section("files", R.string.sk_files_section) { addFileDialogRows() }
-        groupSection("share", ThemeGroup.SHARE)
+        section("share", R.string.share_section) { addRoleRows(UiRoleSection.SHARE, rowIndent) }
         groupSection("foundation", ThemeGroup.FOUNDATION)
         groupSection("page", ThemeGroup.PAGE)
         groupSection("search", ThemeGroup.SEARCH)
@@ -673,7 +674,7 @@ class ThemeActivity : SimpleActivity() {
             }
         }
         addNoteRow(getString(R.string.sk_tag_list_note), rowIndent)
-        slotRowsFor(ThemeGroup.FILES, rowIndent)
+        addRoleRows(UiRoleSection.FILES, rowIndent)
         ThemeDimen.entries.filter { it.group == ThemeGroup.FILES }.forEach { addDimenRow(it, rowIndent) }
     }
 
@@ -790,7 +791,7 @@ class ThemeActivity : SimpleActivity() {
             getString(R.string.diag_share), getString(R.string.diag_share_descr), subRowIndent, main = false,
             icon = RowIcon.SHARE,
         ) {
-            Diag.shareIntent(this)?.let { ShareDialog.show(this, it) } ?: toast(R.string.diag_nothing)
+            Diag.shareIntent(this)?.let { openShare(it) } ?: toast(R.string.diag_nothing)
         }
         addActionRow(
             getString(R.string.diag_purge), getString(R.string.diag_purge_descr), subRowIndent,
@@ -987,7 +988,7 @@ class ThemeActivity : SimpleActivity() {
             // No folder configured: fall back to a one-off save-as rather than refusing outright.
             runCatching {
                 eximSaveAs.launch(
-                    SaveRequest(R.string.sk_files_backup, SkFileKind.BACKUP, SettingsExport.exportFileName())
+                    SaveRequest(R.string.sk_files_backup, AppFiles.BACKUP, SettingsExport.exportFileName())
                 )
             }
                 .onFailure { toast(org.fossify.commons.R.string.no_app_found) }
@@ -999,7 +1000,8 @@ class ThemeActivity : SimpleActivity() {
             toast(getString(R.string.eim_export_fail, dir.name))
             return
         }
-        runEximExport(name) { SkFiles.write(this, file.uri) }
+        // the name it got: a taken one is numbered
+        runEximExport(file.name ?: name) { SkFiles.write(this, file.uri) }
     }
 
     private fun runEximExport(name: String, openOut: () -> OutputStream?) {
@@ -1023,7 +1025,7 @@ class ThemeActivity : SimpleActivity() {
         }
         runCatching {
             eximImportPicker.launch(
-                OpenRequest(R.string.sk_files_import_backup, SkFileKind.BACKUP, SettingsExport.configuredDirUri(this))
+                OpenRequest(R.string.sk_files_import_backup, AppFiles.BACKUP, SettingsExport.configuredDirUri(this))
             )
         }
             .onFailure { toast(org.fossify.commons.R.string.no_app_found) }
@@ -1212,7 +1214,7 @@ class ThemeActivity : SimpleActivity() {
         addAllFilesAccessRow(indent)
     }
 
-    // All-files access: what the file dialog lives on (without it Android's picker comes instead), and what lets an
+    // All-files access: what the file dialog lives on (without it the dialog asks for it each time), and what lets an
     // automation broadcast name an absolute backup directory outside Download/ and Documents/. API 30+ only.
     private fun addAllFilesAccessRow(indent: Int) {
         if (isRPlus()) {

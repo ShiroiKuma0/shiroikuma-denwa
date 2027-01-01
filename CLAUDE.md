@@ -105,7 +105,7 @@ colors") whenever the installed app id is not `org.fossify.*` — always the cas
 - **Source:** the `shiroikuma-commons` fork (`~/git/shiroikuma-commons`, branch `custom`), which strips
   Commons' anti-tamper "fake version" / sideloading checks out entirely **and** carries fork-package
   fixes for spots where Commons hard-codes `org.fossify.*` (documented in that repo's CLAUDE.md).
-- **Delivery:** published to the local Maven repo, consumed as `commons = "7.1.3-sk4"` in
+- **Delivery:** published to the local Maven repo, consumed as `commons = "7.1.3-sk12"` in
   `gradle/libs.versions.toml` (`mavenLocal()` is already a repository in `settings.gradle.kts`).
 - Because Commons itself no longer nags, this app carries **no** anti-tamper workaround — no
   `getPackageName` spoof, no `SIDELOADING_FALSE`, no `res/raw/keep.xml`.
@@ -187,6 +187,14 @@ roles are our `MENU_ROLE_*` slots (see “Colours — commons roles”); the fiv
 on the UI page by themselves, under Lists. **`7.1.3-sk4` (from 1.11.1+132, the same day)** is sk3 plus
 one change: under the family's look `SettingsSwitchComponent` is a plain row as tall as its content with
 2 dp above and below, not a 56 dp list item — the two switch rows of that screen.
+
+**`7.1.3-sk10` (1.11.1+139, 2027-01-01)**: sk5 makes a snackbar's action a pill of normal height; sk7 to sk10 bring the file
+dialog, the share dialog and the start-up request for “All files access”, which began as copies of ours. +139 still had our
+own; since +140 those of the commons are the only ones, here and in every sister app (白い熊, 2027-01-01: “they should use these
+commons dialogs only, no system etc. dialogs”). **`7.1.3-sk11` (+140)** takes Android's picker and share sheet out
+altogether: the dialogs open whatever `pillDialogButtons` says, without the access to all files the file dialog asks for it
+each time, and “Not now” chooses nothing. `OwnDialogs` no longer exists. **`7.1.3-sk12` (+141)**: `SkFiles.createIn` numbers a taken
+name instead of answering null, so always show `file.name`, not the name asked for.
 
 The patched AAR lives only in `~/.m2`. Publishing it, and re-cutting it after an upstream Commons bump, is
 described in the sheet of `shiroikuma-commons`; this app only moves its `commons` pin.
@@ -523,37 +531,22 @@ Three features taken over from 臨電話, so that both histories and call screen
   them. The history never asks by itself.
 - Switches and the list of countries: UI page → Unknown callers. Roles: `SPAM_GROUND`, `SPAM_TEXT`, `CALL_PLACE`.
 
-## File dialog and share dialog — our own, never the system's (2026-12-31)
+## File dialog and share dialog — those of the commons, never the system's (since +140, 2027-01-01)
 
-The forms are settled in the black-yellow-theme skill (“File dialog — one for every disk operation”, “Share dialog”).
+The code is in the commons fork (`filedialog/`, `sharedialog/`); our own copies are gone. A change to either dialog is made there.
 
-- **The file dialog** is `filedialog/`, in Compose — the only Compose code of the app; the versions in
-  `libs.versions.toml` are those the commons ask for. It is a port of 白い熊 走査's `sk/`: files named `Sk*` keep its
-  names so that a later change can be carried over. `SkTagNames.kt` comes from 書類管理's `skui/`, **never written anew**.
 - **Every place that saves, opens or chooses a directory uses `SaveFile`, `OpenFile` or `ChooseDirectory`**
-  (`FileDialogContracts.kt`) in `registerForActivityResult`, never `ActivityResultContracts.CreateDocument` and its kin.
-  They open `FileDialogActivity` (see-through), which asks for “All files access” once; where that is refused, Android's
-  picker comes instead. A new kind of file is a new `SkFileKind`.
-- **What comes back is `file:` from ours and `content:` from the picker**, and stored directories may be either: go
-  through `SkFiles.write` / `document` / `createIn` / `shown`, never `DocumentFile.fromTreeUri` or `openOutputStream`.
-- **The access to all files is asked for at every start by hand** where it is not granted (`dialogs/FilesAccessRequest.kt`, from
-  `MainActivity`; `SplashActivity` marks such a start): after any other request, never over a call or the lock screen.
-- Colours: `ThemeSlot.FILE_*`, `FOUND_*`, `FILTER_*` in `ThemeGroup.FILES`; `SkUi.kt` maps the dialog's own names to them
-  and is read once when the dialog opens. The tag list's path and the filters' order are `theme_…` keys, so they travel in
-  the Appearance export; what the dialog remembers by itself is in the preferences file `file_dialog`.
-- **The share dialog** is `sharedialog/` (Views, after 記事's `sk/SkShare.java`): `ShareDialog.show(activity, intent)` with
-  a plain `ACTION_SEND_MULTIPLE`, never `Intent.createChooser`. Its only place is Diagnostics → Share.
-- **Every pill has an editor** (`ShareEditor.kt`, after 書類管理's `skui/SkShareEditor.kt`; “Edit…” in the menu of a long press).
-  `SharePill` is a pill as it is by itself, `ShareEdit` only what was changed on it; the original name decides the first
-  order. The keys of `SharePill.GLYPHS` are stored and the same in every app: **never rename one.** The icon of any app
-  (`AppPicker.kt`) or a picture (`SharePicture.kt`) is kept as a PNG of 96 px with the edit. The manifest's query for `MAIN` is what
-  lets the list see all apps. A new destination changes a
-  pill's key, so order, links and edits are written together (`Config.keepShare`), through `ShareLinks` only.
-- **Direct targets** (`ShareDestination.kt`): the contract's picture is checked, encoded anew and kept with the pill; a
-  protected contact opens the editor first and is not kept before “Add”. We share files only, so `shiroikuma.share.TEXT` is not asked for.
-- **Not reached:** the commons' own screens. Import and export of blocked numbers still show Android's picker, and
-  About → “Invite friends” the system's sheet: `ManageBlockedNumbersActivity` and `AboutActivity` are final, their
-  launchers private and the blocked-numbers screen `internal`. It needs a change in the commons fork.
+  (`org.fossify.commons.filedialog`) in `registerForActivityResult`, never `ActivityResultContracts.CreateDocument` and its kin.
+  The kinds of file of this app alone are in `helpers/AppFiles.kt`, the common ones in `SkFileKind`.
+- **Every share goes through `openShare(send)`** of the commons, never `Intent.createChooser`. Its only place is
+  Diagnostics → Share.
+- **What comes back can be `file:` or `content:`**, and stored directories may be either: go through `SkFiles.write` /
+  `document` / `createIn` / `shown`, never `DocumentFile.fromTreeUri` or `openOutputStream`.
+- **The access to all files is asked for at a start by hand**: `FilesAccess.askAtStart` from `MainActivity`, only when
+  `SplashActivity` has marked the intent (`STARTED_BY_HAND`); a sister app that opens a tab sends no action either.
+- **Colours** are the roles of `UiRoleSection.FILES` and `SHARE`, listed on the UI page by `addRoleRows`. Until +139 they were
+  slots of ours; `migrateDialogColorsToRoles()` carries what was set over, at the start and after the import of a backup.
+  The four measures (`ThemeDimen.FILTER_*`) share their keys with the commons' `UiSize`: never rename one.
 
 ## Menus are pill menus, with icons coloured by role
 

@@ -26,9 +26,7 @@ import org.fossify.commons.extensions.onTextChangeListener
 import org.fossify.commons.extensions.setFillWithStroke
 import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.phone.databinding.DialogColorPickerAlphaBinding
-import org.fossify.phone.extensions.ThemeSlot
 import org.fossify.phone.extensions.config
-import org.fossify.phone.extensions.themeColor
 import org.fossify.phone.helpers.PALETTE_BLACK
 import org.fossify.phone.helpers.SHARE_SWATCHES
 
@@ -167,7 +165,7 @@ class AlphaColorPickerDialog(
     private fun disc(fill: Int) = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(fill)
-        setStroke(activity.resources.displayMetrics.density.toInt().coerceAtLeast(1), activity.themeColor(ThemeSlot.SHARE_TILE))
+        setStroke(activity.resources.displayMetrics.density.toInt().coerceAtLeast(1), activity.uiColor(UiRole.SHARE_TILE))
     }
 
     private fun setupSwatches() {

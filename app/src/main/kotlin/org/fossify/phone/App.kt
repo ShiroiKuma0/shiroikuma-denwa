@@ -13,6 +13,7 @@ import org.fossify.phone.activities.MainActivity
 import org.fossify.phone.extensions.ThemeSlot
 import org.fossify.phone.extensions.colorItemTitles
 import org.fossify.phone.extensions.migrateCallDividerIfNeeded
+import org.fossify.phone.extensions.migrateDialogColorsToRoles
 import org.fossify.phone.extensions.migrateSlotsToRolesIfNeeded
 import org.fossify.phone.extensions.migrateToPureYellowIfNeeded
 import org.fossify.phone.extensions.seedBlackYellowThemeIfNeeded
@@ -31,6 +32,7 @@ class App : FossifyApp() {
         migrateCallDividerIfNeeded()
         // Hand the slots that have become commons roles over to the roles' keys, once per hand-over.
         migrateSlotsToRolesIfNeeded()
+        migrateDialogColorsToRoles()
         // Frame dialogs, so they are not black-on-black with the screen behind them.
         syncDialogFrame()
         // Recolor every screen's top-bar foreground from the header slots, so it propagates even to
