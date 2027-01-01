@@ -10,16 +10,16 @@ import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
-import androidx.documentfile.provider.DocumentFile
-import org.fossify.phone.BuildConfig
-import org.fossify.phone.R
-import org.fossify.phone.receivers.DiagReceiver
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TreeMap
+import org.fossify.phone.BuildConfig
+import org.fossify.phone.R
+import org.fossify.phone.filedialog.SkFiles
+import org.fossify.phone.receivers.DiagReceiver
 
 /**
  * UI → Diagnostics. Every diagnostic 電話 writes sits behind its own switch, all OFF by default — off
@@ -223,25 +223,24 @@ object Diag {
     /** Copies every file into a new dated subdirectory of [tree]; returns its name, null when nothing could be written. */
     fun exportTo(context: Context, tree: Uri): String? {
         prefs(context).edit().putString(KEY_EXPORT_TREE, tree.toString()).apply()
-        val parent = DocumentFile.fromTreeUri(context, tree) ?: return null
+        val parent = SkFiles.document(context, tree) ?: return null
         val name = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date()) + "_denwa-diag"
         val into = parent.createDirectory(name) ?: return null
         files(context).forEach { file ->
-            val out = into.createFile("text/plain", file.name) ?: return@forEach
-            context.contentResolver.openOutputStream(out.uri)?.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+            val out = SkFiles.createIn(into, "text/plain", file.name) ?: return@forEach
+            SkFiles.write(context, out.uri)?.use { stream -> file.inputStream().use { it.copyTo(stream) } }
         }
         return name
     }
 
-    /** A share of every file through the app's file provider; null when nothing is recorded. */
+    /** What the share dialog sends: every file, through the app's file provider; null when nothing is recorded. */
     fun shareIntent(context: Context): Intent? {
         val uris = files(context).map { FileProvider.getUriForFile(context, "${context.packageName}.diag", it) }
         if (uris.isEmpty()) return null
-        val send = Intent(Intent.ACTION_SEND_MULTIPLE)
+        return Intent(Intent.ACTION_SEND_MULTIPLE)
             .setType("text/plain")
             .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        return Intent.createChooser(send, null)
     }
 
     // ---- marking, the recording notification ----

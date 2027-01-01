@@ -9,6 +9,14 @@
     <!-- Item ("⋮") menus. The commons sets the framework attr `android:popupMenuStyle` only, which an
          androidx PopupMenu ignores, so both attrs are set here. No colour is named: the panel (ground
          and frame) is painted in code from the menu roles, by views/PillMenuItemView. -->
+    <!-- The screen that asked stays in sight around the file dialog, which draws everything itself -->
+    <style name="FileDialogTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="PopupMenuTheme" parent="ThemeOverlay.AppCompat.Dark">
         <item name="popupMenuStyle">@style/PopupMenuStyle</item>
         <item name="android:popupMenuStyle">@style/PopupMenuStyle</item>

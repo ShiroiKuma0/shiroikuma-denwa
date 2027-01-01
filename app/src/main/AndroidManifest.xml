@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:installLocation="auto">
 
+    <!-- Only for helpers/OnlineLookup: unknown callers are looked up on tellows.cz and PhoneBlock. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -35,9 +37,9 @@
     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
-    <!-- The 保存復元 automation contract lets a caller name an absolute backup directory (e.g. 白い熊's
-         archive folder); writing outside Download/ and Documents/ needs All-files access. Declared for
-         exactly that, and granted by hand — the in-app Export/Import panel uses a SAF folder instead. -->
+    <!-- For the file dialog (filedialog/), which shows and writes real paths — without the access Android's
+         picker takes its place —, and for the 保存復元 automation contract, which lets a caller name an
+         absolute backup directory (e.g. 白い熊's archive directory). Granted by hand. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <!-- Read per-contact default SIM (and private contacts) from our Contacts fork (renrakusaki).
@@ -72,6 +74,27 @@
              its pin, which would refuse every call with "caller signature unreadable". -->
         <package android:name="shiroikuma.oyokanri" />
         <package android:name="shiroikuma.jiyusagyoban" />
+
+        <!-- The share dialog (sharedialog/): every app that takes files, and the sister apps with direct targets -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <!-- Every app that can be opened: the icon of any of them can be worn by a share pill (sharedialog/AppPicker.kt) -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
 
         <!-- Required for loading contact accounts -->
         <intent>
@@ -131,6 +154,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- The one file dialog (filedialog/). See-through, and never rebuilt when the phone is folded or turned. -->
+        <activity
+            android:name=".filedialog.FileDialogActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|uiMode"
+            android:exported="false"
+            android:theme="@style/FileDialogTheme" />
 
         <activity
             android:name=".activities.ManageSpeedDialActivity"

@@ -18,7 +18,9 @@ import org.fossify.commons.extensions.setVisibleIf
 import org.fossify.phone.R
 import org.fossify.phone.activities.CallActivity
 import org.fossify.phone.extensions.getRawNumber
+import org.fossify.phone.extensions.numberOrigin
 import org.fossify.phone.extensions.ownLauncherIconRes
+import org.fossify.phone.models.CallContact
 import org.fossify.phone.receivers.CallActionReceiver
 
 class CallNotificationManager(private val context: Context) {
@@ -34,9 +36,12 @@ class CallNotificationManager(private val context: Context) {
     private val notificationManager = context.notificationManager
     private val callContactAvatarHelper = CallContactAvatarHelper(context)
 
-    /** [lowPriority]: on the quiet channel, without a banner — for a call whose screen we raise ourselves. */
+    /**
+     * [lowPriority]: on the quiet channel, without a banner — for a call whose screen we raise ourselves.
+     * Without [raisesScreen] the banner is all there is, on a locked phone too — an unknown foreign caller.
+     */
     @SuppressLint("NewApi")
-    fun setupNotification(lowPriority: Boolean = false) {
+    fun setupNotification(lowPriority: Boolean = false, raisesScreen: Boolean = true) {
         getCallContact(context.applicationContext, CallManager.getPrimaryCall()) { callContact ->
             val callContactAvatar = callContactAvatarHelper.getCallContactAvatar(callContact)
             val callState = CallManager.getState()
@@ -84,7 +89,7 @@ class CallNotificationManager(private val context: Context) {
 
             val collapsedView = RemoteViews(context.packageName, R.layout.call_notification).apply {
                 setText(R.id.notification_caller_name, callerName)
-                setText(R.id.notification_call_status, context.getString(contentTextId))
+                showOrigin(callContact, context.getString(contentTextId))
                 // which app the call is in, as on the call screen
                 setImageViewResource(R.id.notification_origin_icon, context.ownLauncherIconRes())
                 setVisibleIf(R.id.notification_accept_call, callState == Call.STATE_RINGING)
@@ -119,7 +124,7 @@ class CallNotificationManager(private val context: Context) {
                 .setChannelId(channelId)
                 .setStyle(Notification.DecoratedCustomViewStyle())
 
-            if (isHighPriority) {
+            if (isHighPriority && raisesScreen) {
                 builder.setFullScreenIntent(openAppPendingIntent, true)
             }
 
@@ -129,6 +134,25 @@ class CallNotificationManager(private val context: Context) {
                 notificationManager.notify(CALL_NOTIFICATION_ID, notification)
             }
         }
+    }
+
+    // Where the caller's number is from: the flag before it, the spam mark after it, the country and the
+    // network before what the call is doing — on the lines there are, since a banner has room for no more.
+    private fun RemoteViews.showOrigin(contact: CallContact, status: String) {
+        val number = CallManager.getPrimaryCall().getRawNumber()
+        val isContact = contact.name.isNotEmpty() && contact.name != contact.number
+        val origin = context.numberOrigin(number, isContact)
+        val line = listOf(origin.place, status).filter { it.isNotEmpty() }.joinToString(" · ")
+        setText(R.id.notification_call_status, line)
+        setVisibleIf(R.id.notification_flag, origin.flag != 0)
+        if (origin.flag != 0) {
+            setImageViewResource(R.id.notification_flag, origin.flag)
+        }
+
+        setVisibleIf(R.id.notification_spam, origin.spam.isNotEmpty())
+        setText(R.id.notification_spam_text, origin.spam)
+        setTextColor(R.id.notification_spam_text, context.themeColor(ThemeSlot.SPAM_TEXT))
+        setInt(R.id.notification_spam_ground, "setColorFilter", context.themeColor(ThemeSlot.SPAM_GROUND))
     }
 
     /**

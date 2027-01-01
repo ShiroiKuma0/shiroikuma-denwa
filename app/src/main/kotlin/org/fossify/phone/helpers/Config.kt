@@ -127,6 +127,19 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(DISABLE_SWIPE_TO_ANSWER, true)
         set(disableSwipeToAnswer) = prefs.edit().putBoolean(DISABLE_SWIPE_TO_ANSWER, disableSwipeToAnswer).apply()
 
+    var quietForeignCalls: Boolean
+        get() = prefs.getBoolean(QUIET_FOREIGN_CALLS, true)
+        set(value) = prefs.edit().putBoolean(QUIET_FOREIGN_CALLS, value).apply()
+
+    /** Two-letter codes of the countries whose callers ring although nobody here knows them. */
+    var ringingCountries: Set<String>
+        get() = prefs.getStringSet(QUIET_FOREIGN_RINGING_COUNTRIES, emptySet()).orEmpty().toSet()
+        set(value) = prefs.edit().putStringSet(QUIET_FOREIGN_RINGING_COUNTRIES, value).apply()
+
+    var onlineLookup: Boolean
+        get() = prefs.getBoolean(ONLINE_LOOKUP, true)
+        set(value) = prefs.edit().putBoolean(ONLINE_LOOKUP, value).apply()
+
     var wasOverlaySnackbarConfirmed: Boolean
         get() = prefs.getBoolean(WAS_OVERLAY_SNACKBAR_CONFIRMED, false)
         set(wasOverlaySnackbarConfirmed) = prefs.edit().putBoolean(WAS_OVERLAY_SNACKBAR_CONFIRMED, wasOverlaySnackbarConfirmed).apply()
@@ -215,6 +228,38 @@ class Config(context: Context) : BaseConfig(context) {
 
     // The UI page: its sections' order as dragged in the chip index, and which of them are unfolded.
     // Both are comma-joined section keys under a "theme_" name, so they travel in the Appearance export.
+    /** How the filters of the file dialog's search are arranged (filedialog/SkFilters.kt), as JSON. */
+    var fileFilterLayout: String
+        get() = prefs.getString(FILE_FILTER_LAYOUT, "")!!
+        set(value) = prefs.edit().putString(FILE_FILTER_LAYOUT, value).apply()
+
+    /** The Org file with the tags that the file dialog's search knows; empty without one. */
+    var tagListPath: String
+        get() = prefs.getString(TAG_LIST_PATH, "")!!
+        set(value) = prefs.edit().putString(TAG_LIST_PATH, value).apply()
+
+    /** The share dialog's order, direct targets and hidden apps, as JSON; read and written by sharedialog/ShareLinks.kt only. */
+    var shareOrder: String
+        get() = prefs.getString(SHARE_ORDER, "")!!
+        set(value) = prefs.edit().putString(SHARE_ORDER, value).apply()
+
+    var shareLinks: String
+        get() = prefs.getString(SHARE_LINKS, "")!!
+        set(value) = prefs.edit().putString(SHARE_LINKS, value).apply()
+
+    var shareHidden: String
+        get() = prefs.getString(SHARE_HIDDEN, "")!!
+        set(value) = prefs.edit().putString(SHARE_HIDDEN, value).apply()
+
+    /** What was changed on the pills of the share dialog, by their keys. */
+    val shareEdits: String
+        get() = prefs.getString(SHARE_EDITS, "")!!
+
+    /** The three belong together: a pill whose key changes takes its place and its edits along. */
+    fun keepShare(order: String, links: String, edits: String) = prefs.edit()
+        .putString(SHARE_ORDER, order).putString(SHARE_LINKS, links).putString(SHARE_EDITS, edits)
+        .apply()
+
     var uiSectionOrder: String
         get() = prefs.getString(UI_SECTION_ORDER, "")!!
         set(value) = prefs.edit().putString(UI_SECTION_ORDER, value).apply()

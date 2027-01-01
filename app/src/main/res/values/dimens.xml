@@ -17,6 +17,10 @@
     <dimen name="call_controls_padding">14dp</dimen>
     <dimen name="call_origin_icon_size">28dp</dimen>
     <dimen name="call_origin_text_size">18sp</dimen>
+    <dimen name="spam_mark_text_size">12sp</dimen>
+    <dimen name="spam_mark_padding">7dp</dimen>
+    <dimen name="call_spam_mark_text_size">20sp</dimen>
+    <dimen name="call_spam_mark_padding">12dp</dimen>
     <dimen name="call_notification_origin_icon_size">18dp</dimen>
     <dimen name="block_undo_stroke_width">2dp</dimen>
     <dimen name="block_undo_corner_radius">8dp</dimen>

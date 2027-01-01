@@ -4,13 +4,14 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Typeface
 import androidx.annotation.StringRes
+import androidx.core.graphics.ColorUtils
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.darkenColor
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.lightenColor
-import org.fossify.commons.helpers.resetAllUiColors
 import org.fossify.commons.helpers.UiRole
 import org.fossify.commons.helpers.isUiColorSet
+import org.fossify.commons.helpers.resetAllUiColors
 import org.fossify.commons.helpers.resetUiColor
 import org.fossify.commons.helpers.setUiColor
 import org.fossify.commons.helpers.uiColor
@@ -23,19 +24,24 @@ import org.fossify.phone.helpers.PALETTE_CALL_RED
 import org.fossify.phone.helpers.PALETTE_CYAN
 import org.fossify.phone.helpers.PALETTE_DECLINE_RED
 import org.fossify.phone.helpers.PALETTE_DIM_GOLD
+import org.fossify.phone.helpers.PALETTE_DIM_YELLOW
 import org.fossify.phone.helpers.PALETTE_DISC_GLYPH
 import org.fossify.phone.helpers.PALETTE_DISC_GREEN
 import org.fossify.phone.helpers.PALETTE_DISC_RED
-import org.fossify.phone.helpers.PALETTE_HELD_SHADE
-import org.fossify.phone.helpers.PALETTE_NOTIFICATION_GREY
-import org.fossify.phone.helpers.PALETTE_WARNING
-import org.fossify.phone.helpers.PALETTE_DIM_YELLOW
 import org.fossify.phone.helpers.PALETTE_GREEN
+import org.fossify.phone.helpers.PALETTE_HEAVY_BLUE
+import org.fossify.phone.helpers.PALETTE_HELD_SHADE
 import org.fossify.phone.helpers.PALETTE_INCOMING_BLUE
 import org.fossify.phone.helpers.PALETTE_INCOMING_BLUE_NIGHT
+import org.fossify.phone.helpers.PALETTE_LIGHT_BLUE
 import org.fossify.phone.helpers.PALETTE_MESSAGE_BLUE
+import org.fossify.phone.helpers.PALETTE_NOTIFICATION_GREY
+import org.fossify.phone.helpers.PALETTE_ORANGE
+import org.fossify.phone.helpers.PALETTE_OTHER_GREY
 import org.fossify.phone.helpers.PALETTE_PALE_YELLOW
 import org.fossify.phone.helpers.PALETTE_RED
+import org.fossify.phone.helpers.PALETTE_ROSE
+import org.fossify.phone.helpers.PALETTE_WARNING
 import org.fossify.phone.helpers.PALETTE_YELLOW
 import org.fossify.phone.helpers.SIM_COLOR_UNSET
 import org.fossify.phone.helpers.THEME_UNSET
@@ -66,6 +72,8 @@ enum class ThemeGroup(@StringRes val labelRes: Int) {
     CONTACTS(R.string.theme_group_contacts),
     FAVORITES(R.string.theme_group_favorites),
     SIM(R.string.theme_group_sim),
+    FILES(R.string.sk_files_section),
+    SHARE(R.string.share_section),
 }
 
 enum class ThemeSlot(
@@ -194,6 +202,9 @@ enum class ThemeSlot(
     CALL_LOG_ACTION_CALL(
         "theme_call_log_action_call", ThemeGroup.CALL_LOG, R.string.theme_call_log_action_call,
     ),
+    // The red "Spam · 12" of a caller reported online — on the call screen and in the notification too
+    SPAM_GROUND("theme_spam_ground", ThemeGroup.CALL_LOG, R.string.theme_spam_ground),
+    SPAM_TEXT("theme_spam_text", ThemeGroup.CALL_LOG, R.string.theme_spam_text),
     // Drawn by 臨電話 only (we have no failure reason and no 臨N badge), but set here so its rows follow
     // this page like ours do — see providers/CallLogStyleProvider
     CALL_LOG_FAILURE("theme_call_log_failure", ThemeGroup.CALL_LOG, R.string.theme_call_log_failure),
@@ -234,6 +245,8 @@ enum class ThemeSlot(
     CALL_CONTROL_ACTIVE("theme_call_control_active", ThemeGroup.IN_CALL, R.string.theme_call_control_active),
     CALL_ON_ICON("theme_call_on_icon", ThemeGroup.IN_CALL, R.string.theme_call_on_icon),
     CALL_CONTROL_INACTIVE("theme_call_control_inactive", ThemeGroup.IN_CALL, R.string.theme_call_control_inactive),
+    // Under the caller's number: the country of a foreign one, and the network once it was found online
+    CALL_PLACE("theme_call_place", ThemeGroup.IN_CALL, R.string.theme_call_place, hasFont = true),
     // Which app the call is in, the SIM it goes through, and what it is doing or how long it has run
     CALL_ORIGIN("theme_call_origin", ThemeGroup.IN_CALL, R.string.theme_call_origin, hasFont = true),
     CALL_SIM_NAME("theme_call_sim_name", ThemeGroup.IN_CALL, R.string.theme_call_sim_name, hasFont = true),
@@ -330,6 +343,46 @@ enum class ThemeSlot(
     // SIM cards — the number drawn on the badge (the badge fill itself is SIM_1_COLOR / SIM_2_COLOR,
     // which map onto the system's SIM accounts and so live outside the slot machinery)
     SIM_TEXT("theme_sim_text", ThemeGroup.SIM, R.string.sim_text_color),
+
+    // The share dialog (sharedialog/): the bare digits that say how far the list is scrolled
+    COUNT_TEXT("theme_count_text", ThemeGroup.SHARE, R.string.theme_count_text),
+    COUNT_GROUND("theme_count_ground", ThemeGroup.SHARE, R.string.theme_count_ground),
+    SHARE_TILE("theme_share_tile", ThemeGroup.SHARE, R.string.theme_share_tile),
+    SHARE_CHOSEN("theme_share_chosen", ThemeGroup.SHARE, R.string.theme_share_chosen),
+    SHARE_CAUTION("theme_share_caution", ThemeGroup.SHARE, R.string.theme_share_caution),
+
+    // The file dialog (filedialog/): what it is open for, its lists, its search, and the filters over what was found
+    FILE_SURROUND("theme_file_surround", ThemeGroup.FILES, R.string.sk_role_file_surround),
+    FILE_SAVE("theme_file_save", ThemeGroup.FILES, R.string.sk_role_file_save),
+    FILE_OPEN("theme_file_open", ThemeGroup.FILES, R.string.sk_role_file_open),
+    FILE_DIRECTORY("theme_file_directory", ThemeGroup.FILES, R.string.sk_role_file_directory),
+    FILE_NAME("theme_file_name", ThemeGroup.FILES, R.string.sk_role_file_name),
+    FILE_BOX_FRAME("theme_file_box_frame", ThemeGroup.FILES, R.string.sk_role_file_box_frame),
+    FILE_MARK("theme_file_mark", ThemeGroup.FILES, R.string.sk_role_file_mark),
+    FILE_BACK("theme_file_back", ThemeGroup.FILES, R.string.sk_role_file_back),
+    FILE_TOOL("theme_file_tool", ThemeGroup.FILES, R.string.sk_role_file_tool),
+    FILE_ROW_LINE("theme_file_row_line", ThemeGroup.FILES, R.string.sk_role_file_row_line),
+    FILE_GRIP("theme_file_grip", ThemeGroup.FILES, R.string.sk_role_file_grip),
+    FILE_SEARCH_NAME("theme_file_search_name", ThemeGroup.FILES, R.string.sk_role_search_name),
+    FILE_SEARCH_TAGS("theme_file_search_tags", ThemeGroup.FILES, R.string.sk_role_search_tags),
+    FILE_SEARCH_REGEX("theme_file_search_regex", ThemeGroup.FILES, R.string.sk_role_search_regex),
+    FILE_SEARCH_HOW("theme_file_search_how", ThemeGroup.FILES, R.string.sk_role_search_how),
+    FOUND_KINDS("theme_found_kinds", ThemeGroup.FILES, R.string.sk_role_found_kinds),
+    FOUND_CODES("theme_found_codes", ThemeGroup.FILES, R.string.sk_role_found_codes),
+    FOUND_YEARS("theme_found_years", ThemeGroup.FILES, R.string.sk_role_found_years),
+    FOUND_DIRECTORIES("theme_found_directories", ThemeGroup.FILES, R.string.sk_role_found_directories),
+    FOUND_PICTURES("theme_found_pictures", ThemeGroup.FILES, R.string.sk_role_found_pictures),
+    FOUND_VIDEOS("theme_found_videos", ThemeGroup.FILES, R.string.sk_role_found_videos),
+    FOUND_AUDIO("theme_found_audio", ThemeGroup.FILES, R.string.sk_role_found_audio),
+    FOUND_DOCUMENTS("theme_found_documents", ThemeGroup.FILES, R.string.sk_role_found_documents),
+    FOUND_ARCHIVES("theme_found_archives", ThemeGroup.FILES, R.string.sk_role_found_archives),
+    FOUND_APPS("theme_found_apps", ThemeGroup.FILES, R.string.sk_role_found_apps),
+    FOUND_OTHER("theme_found_other", ThemeGroup.FILES, R.string.sk_role_found_other),
+    FILTER_ON("theme_filter_on", ThemeGroup.FILES, R.string.sk_role_filter_on),
+    FILTER_OFF("theme_filter_off", ThemeGroup.FILES, R.string.sk_role_filter_off),
+    FILTER_GLOW("theme_filter_glow", ThemeGroup.FILES, R.string.sk_role_filter_glow),
+    FILTER_BADGE("theme_filter_badge", ThemeGroup.FILES, R.string.sk_role_filter_badge),
+    FILTER_COUNT("theme_filter_count", ThemeGroup.FILES, R.string.sk_role_filter_count),
 }
 
 @Suppress("MagicNumber")
@@ -338,6 +391,9 @@ private val LINE_WIDTHS_DP = listOf(0, 1, 2, 3, 4, 5, 6, 8, 10, 12)
 // 48 dp is the least a thumb hits reliably; 78 is the family's Answer, Decline and End
 @Suppress("MagicNumber")
 private val BUTTON_SIZES_DP = listOf(48, 52, 56, 60, 64, 68, 72, 78, 84, 90, 96)
+
+@Suppress("MagicNumber")
+private val FILTER_SIZES_DP = listOf(4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 34, 36, 40, 44)
 
 // A configurable line thickness (in dp), grouped alongside the color slots in the Theme screen.
 enum class ThemeDimen(
@@ -362,6 +418,14 @@ enum class ThemeDimen(
     CALL_SMALL_SIZE(
         "theme_call_small_size", ThemeGroup.IN_CALL, R.string.theme_call_small_size, 56, BUTTON_SIZES_DP
     ),
+
+    // The filters over what the file dialog found
+    FILTER_BAR("theme_filter_bar", ThemeGroup.FILES, R.string.sk_size_filter_bar, 6, FILTER_SIZES_DP),
+    FILTER_BAR_CHOSEN(
+        "theme_filter_bar_chosen", ThemeGroup.FILES, R.string.sk_size_filter_bar_chosen, 10, FILTER_SIZES_DP
+    ),
+    FILTER_BADGE("theme_filter_badge_size", ThemeGroup.FILES, R.string.sk_size_filter_badge, 18, FILTER_SIZES_DP),
+    FILTER_CHIP("theme_filter_chip", ThemeGroup.FILES, R.string.sk_size_filter_chip, 34, FILTER_SIZES_DP),
 }
 
 /** The effective thickness (dp) for a dimen: the user override, otherwise its default. */
@@ -375,6 +439,10 @@ fun Context.themeColor(slot: ThemeSlot): Int {
     val override = config.getThemeOverride(slot.key)
     return if (override != THEME_UNSET) override else themeDefault(slot)
 }
+
+// The app shows through around the file dialog at 30 %; the line between two entries is the accent at 30 % over the ground
+private const val FILE_SURROUND_ALPHA = 0xB3
+private const val FILE_ROW_LINE_BLEND = 0.3f
 
 // One arm per slot — the count is inherent to an exhaustive map, not real complexity.
 @Suppress("CyclomaticComplexMethod", "LongMethod")
@@ -430,6 +498,9 @@ private fun Context.themeDefault(slot: ThemeSlot): Int = when (slot) {
     ThemeSlot.CALL_LOG_ACTION_MESSAGE -> themeColor(ThemeSlot.PRIMARY)
     ThemeSlot.CALL_LOG_ACTION_CALL -> themeColor(ThemeSlot.MENU_ROLE_CALL)
     ThemeSlot.CALL_LOG_FAILURE -> themeColor(ThemeSlot.CALL_LOG_MISSED)
+    ThemeSlot.SPAM_GROUND -> PALETTE_RED
+    ThemeSlot.SPAM_TEXT -> PALETTE_DISC_GLYPH
+    ThemeSlot.CALL_PLACE -> themeColor(ThemeSlot.CALL_NUMBER)
     ThemeSlot.RIN_BADGE -> PALETTE_YELLOW
     ThemeSlot.RIN_BADGE_TEXT -> PALETTE_BLUE
 
@@ -493,6 +564,29 @@ private fun Context.themeDefault(slot: ThemeSlot): Int = when (slot) {
     // The SIM number sits on the badge, not on the app background, so it keeps its own yellow rather
     // than inheriting the foundation text colour
     ThemeSlot.SIM_TEXT -> PALETTE_YELLOW
+
+    ThemeSlot.COUNT_TEXT -> PALETTE_DIM_GOLD
+    ThemeSlot.COUNT_GROUND -> themeColor(ThemeSlot.BACKGROUND)
+    ThemeSlot.SHARE_TILE -> PALETTE_DIM_YELLOW
+    ThemeSlot.SHARE_CHOSEN -> themeColor(ThemeSlot.PRIMARY)
+    ThemeSlot.SHARE_CAUTION -> PALETTE_ORANGE
+
+    // The file dialog: saving orange, opening light blue, directories heavy blue; what cannot be taken stands back
+    ThemeSlot.FILE_SURROUND -> ColorUtils.setAlphaComponent(themeColor(ThemeSlot.BACKGROUND), FILE_SURROUND_ALPHA)
+    ThemeSlot.FILE_SAVE, ThemeSlot.FILE_SEARCH_REGEX, ThemeSlot.FOUND_YEARS, ThemeSlot.FOUND_AUDIO -> PALETTE_ORANGE
+    ThemeSlot.FILE_OPEN, ThemeSlot.FILE_NAME, ThemeSlot.FILE_SEARCH_TAGS, ThemeSlot.FOUND_PICTURES -> PALETTE_LIGHT_BLUE
+    ThemeSlot.FILE_DIRECTORY, ThemeSlot.FILE_SEARCH_HOW, ThemeSlot.FOUND_KINDS -> PALETTE_HEAVY_BLUE
+    ThemeSlot.FILE_SEARCH_NAME, ThemeSlot.FOUND_VIDEOS -> PALETTE_ROSE
+    ThemeSlot.FILE_BOX_FRAME, ThemeSlot.FILTER_OFF -> uiColor(UiRole.MENU_DIVIDER)
+    ThemeSlot.FILE_BACK, ThemeSlot.FOUND_ARCHIVES -> PALETTE_DIM_YELLOW
+    ThemeSlot.FILE_ROW_LINE ->
+        ColorUtils.blendARGB(themeColor(ThemeSlot.BACKGROUND), themeColor(ThemeSlot.PRIMARY), FILE_ROW_LINE_BLEND)
+    ThemeSlot.FOUND_DIRECTORIES -> PALETTE_DISC_GLYPH
+    ThemeSlot.FOUND_APPS -> PALETTE_RED
+    ThemeSlot.FOUND_OTHER -> PALETTE_OTHER_GREY
+    ThemeSlot.FILE_MARK, ThemeSlot.FILE_TOOL, ThemeSlot.FILE_GRIP, ThemeSlot.FOUND_CODES, ThemeSlot.FOUND_DOCUMENTS,
+        ThemeSlot.FILTER_ON, ThemeSlot.FILTER_GLOW, ThemeSlot.FILTER_BADGE, ThemeSlot.FILTER_COUNT ->
+        themeColor(ThemeSlot.PRIMARY)
 }
 
 private fun Context.isSystemNight() =

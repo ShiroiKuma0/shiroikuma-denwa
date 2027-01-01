@@ -10,7 +10,7 @@ class SplashActivity : BaseSplashActivity() {
     }
 
     override fun initActivity() {
-        startActivity(Intent(this, MainActivity::class.java))
+        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.STARTED_BY_HAND, true))
         finish()
     }
 }

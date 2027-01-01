@@ -35,11 +35,28 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <HorizontalScrollView
+            android:id="@+id/color_picker_swatches_holder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/recent_colors"
+            android:layout_marginHorizontal="@dimen/activity_margin"
+            android:layout_marginTop="@dimen/medium_margin"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/color_picker_swatches"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+        </HorizontalScrollView>
+
         <RelativeLayout
             android:id="@+id/color_picker_top_holder"
             android:layout_width="match_parent"
             android:layout_height="@dimen/colorpicker_size_with_padding"
-            android:layout_below="@id/recent_colors"
+            android:layout_below="@id/color_picker_swatches_holder"
             android:gravity="center_horizontal">
 
             <org.fossify.commons.views.ColorPickerSquare
@@ -76,11 +93,105 @@
                 android:scaleType="fitCenter" />
         </RelativeLayout>
 
+        <LinearLayout
+            android:id="@+id/color_picker_rgb_holder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/color_picker_top_holder"
+            android:layout_marginHorizontal="@dimen/activity_margin"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="4dp">
+
+                <org.fossify.commons.views.MyTextView
+                    android:layout_width="48dp"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="@string/color_picker_red" />
+
+                <org.fossify.commons.views.MySeekBar
+                    android:id="@+id/color_picker_red_seekbar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/color_picker_red" />
+
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/color_picker_red_value"
+                    android:layout_width="32dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="4dp">
+
+                <org.fossify.commons.views.MyTextView
+                    android:layout_width="48dp"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="@string/color_picker_green" />
+
+                <org.fossify.commons.views.MySeekBar
+                    android:id="@+id/color_picker_green_seekbar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/color_picker_green" />
+
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/color_picker_green_value"
+                    android:layout_width="32dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="4dp">
+
+                <org.fossify.commons.views.MyTextView
+                    android:layout_width="48dp"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="@string/color_picker_blue" />
+
+                <org.fossify.commons.views.MySeekBar
+                    android:id="@+id/color_picker_blue_seekbar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/color_picker_blue" />
+
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/color_picker_blue_value"
+                    android:layout_width="32dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
         <RelativeLayout
             android:id="@+id/color_picker_hex_codes_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@id/color_picker_top_holder">
+            android:layout_below="@id/color_picker_rgb_holder">
 
             <org.fossify.commons.views.MyTextView
                 android:id="@+id/color_picker_old_hex"

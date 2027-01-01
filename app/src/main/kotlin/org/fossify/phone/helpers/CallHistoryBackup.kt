@@ -42,6 +42,9 @@ object CallHistoryBackup {
     // The call's CallStamp — the SIM's number, operator and badge as they were, and what the in-call
     // service saw. An added key: an archive without it restores as before, and an older build ignores it.
     private const val KEY_STAMP = "sim"
+
+    // What was found online about unknown callers (OnlineLookup), beside the calls. An added key as well.
+    private const val KEY_ONLINE = "online"
     private const val INSERT_CHUNK = 200
 
     // The columns worth carrying, as their JSON names. PHONE_ACCOUNT_ID / _COMPONENT_NAME and Huawei's
@@ -77,7 +80,8 @@ object CallHistoryBackup {
                 calls.put(row)
             }
         }
-        return JSONObject().put("version", VERSION).put(KEY_CALLS, calls).toString().toByteArray()
+        return JSONObject().put("version", VERSION).put(KEY_CALLS, calls)
+            .put(KEY_ONLINE, OnlineLookup.exportJson(context)).toString().toByteArray()
     }
 
     /** How many calls an archived payload carries — what the held-data dialog counts. */
@@ -117,6 +121,7 @@ object CallHistoryBackup {
             }
         }
         CallStamps.putRestored(context, stamps)
+        JSONObject(bytes.decodeToString()).optJSONObject(KEY_ONLINE)?.let { OnlineLookup.importJson(context, it) }
         return added + flush(context, pending)
     }
 

@@ -46,6 +46,47 @@
                 android:gravity="center_horizontal"
                 android:orientation="vertical" />
 
+            <!-- An unknown caller reported online; where a foreign number is from, with the network once found. -->
+            <TextView
+                android:id="@+id/call_spam_mark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/medium_margin"
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/call_spam_mark_padding"
+                android:paddingVertical="@dimen/tiny_margin"
+                android:textSize="@dimen/call_spam_mark_text_size"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="Spam · 12" />
+
+            <LinearLayout
+                android:id="@+id/call_place_holder"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/medium_margin"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/call_place_flag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/medium_margin"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    android:id="@+id/call_place_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textSize="@dimen/call_status_text_size"
+                    tools:text="France · Orange France" />
+
+            </LinearLayout>
+
             <!-- Which app the call is in: its launcher icon, in its own colours, and its name. -->
             <LinearLayout
                 android:layout_width="wrap_content"

@@ -6,6 +6,10 @@ kotlinxSerializationJson = "1.11.0"
 #Detekt
 detekt = "1.23.8"
 detektCompose = "0.4.28"
+#Compose
+compose = "1.7.6"
+composeActivity = "1.12.4"
+composeMaterial3 = "1.4.0"
 #Eventbus
 eventbus = "3.3.1"
 #Fossify
@@ -26,6 +30,11 @@ app-build-javaVersion = "VERSION_17"
 app-build-kotlinJVMTarget = "17"
 [libraries]
 #Compose
+# The versions the commons ask for; the file dialog is written in Compose
+compose-activity = { module = "androidx.activity:activity-compose", version.ref = "composeActivity" }
+compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
+compose-material-icons = { module = "androidx.compose.material:material-icons-extended", version.ref = "compose" }
+compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "composeMaterial3" }
 compose-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "detektCompose" }
 #Fossify
 fossify-commons = { module = "org.fossify:commons", version.ref = "commons" }
@@ -43,5 +52,6 @@ autofit-text-view = { module = "me.grantland:autofittextview", version.ref = "au
 libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "libphonenumberVersion" }
 [plugins]
 android = { id = "com.android.application", version.ref = "gradlePlugins-agp" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

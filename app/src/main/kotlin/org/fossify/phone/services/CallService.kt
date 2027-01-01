@@ -20,6 +20,7 @@ import org.fossify.phone.activities.CallActivity
 import org.fossify.phone.extensions.audioManager
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.getAvailableSIMCardLabels
+import org.fossify.phone.extensions.getRawNumber
 import org.fossify.phone.extensions.getRenrakusakiSimSlot
 import org.fossify.phone.extensions.getStateCompat
 import org.fossify.phone.extensions.isOutgoing
@@ -30,7 +31,9 @@ import org.fossify.phone.helpers.CallNotificationManager
 import org.fossify.phone.helpers.CallScreenWatch
 import org.fossify.phone.helpers.CallStampRecorder
 import org.fossify.phone.helpers.CarCallMonitor
+import org.fossify.phone.helpers.ForeignCalls
 import org.fossify.phone.helpers.NoCall
+import org.fossify.phone.helpers.OnlineLookup
 import org.fossify.phone.models.Events
 import org.greenrobot.eventbus.EventBus
 import java.util.concurrent.CopyOnWriteArraySet
@@ -63,6 +66,27 @@ class CallService : InCallService() {
 
     private val callScreenWatch = CallScreenWatch()
 
+    // unknown foreign callers: announced by the notification alone, see ForeignCalls
+    private val quietCalls = CopyOnWriteArraySet<Call>()
+
+    // what is found online about the caller reaches the notification while the call rings
+    private val onlineLookupListener: () -> Unit = {
+        Handler(Looper.getMainLooper()).post {
+            val call = CallManager.getPrimaryCall()
+            if (call != null && call.getStateCompat() == Call.STATE_RINGING) {
+                showNotification(call, lowPriority = callScreenWatch.isQuiet(call))
+            }
+        }
+    }
+
+    private fun showNotification(call: Call?, lowPriority: Boolean = false) =
+        callNotificationManager.setupNotification(lowPriority, raisesScreen = call == null || call !in quietCalls)
+
+    override fun onCreate() {
+        super.onCreate()
+        OnlineLookup.addListener(onlineLookupListener)
+    }
+
     private val callListener = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             super.onStateChanged(call, state)
@@ -72,7 +96,7 @@ class CallService : InCallService() {
             if (state == Call.STATE_DISCONNECTED || state == Call.STATE_DISCONNECTING) {
                 callNotificationManager.cancelNotification()
             } else {
-                callNotificationManager.setupNotification(lowPriority = callScreenWatch.isQuiet(call))
+                showNotification(call, lowPriority = callScreenWatch.isQuiet(call))
             }
         }
     }
@@ -143,6 +167,10 @@ class CallService : InCallService() {
         // Incoming/Outgoing (locked): high priority (FSI)
         // Incoming (unlocked): if user opted in, low priority ➜ manual activity start, otherwise high priority (FSI)
         // Outgoing (unlocked): low priority ➜ manual activity start
+        if (announceQuietly(call)) {
+            return
+        }
+
         val isIncoming = !call.isOutgoing()
         val isDeviceLocked = !powerManager.isInteractive || keyguardManager.isDeviceLocked
         val lowPriority = when {
@@ -168,6 +196,27 @@ class CallService : InCallService() {
         }
     }
 
+    // True for an unknown foreign caller: no call screen and no sound, only the notification. The
+    // screening service has already had Telecom keep the ringtone down; asking for silence here as well
+    // covers a system that did not listen, or Android 9 and older, which cannot be told beforehand.
+    private fun announceQuietly(call: Call): Boolean {
+        if (call.isOutgoing()) {
+            return false
+        }
+
+        val number = call.getRawNumber()
+        OnlineLookup.onRinging(this, number)
+        if (!ForeignCalls.isQuiet(this, number)) {
+            return false
+        }
+
+        quietCalls.add(call)
+        CallManager.silenceRinger()
+        updateVolumeWatcher()
+        showNotification(call)
+        return true
+    }
+
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         call.unregisterCallback(callListener)
@@ -175,14 +224,15 @@ class CallService : InCallService() {
         handledAccountSelection.remove(call)
         callScreenWatch.forget(call)
         updateVolumeWatcher()
+        val wasQuiet = quietCalls.remove(call)
         val wasPrimaryCall = call == CallManager.getPrimaryCall()
         CallManager.onCallRemoved(call)
         if (CallManager.getPhoneState() == NoCall) {
             CallManager.inCallService = null
             callNotificationManager.cancelNotification()
         } else {
-            callNotificationManager.setupNotification()
-            if (wasPrimaryCall) {
+            showNotification(CallManager.getPrimaryCall())
+            if (wasPrimaryCall && !wasQuiet) {
                 startActivity(CallActivity.getStartIntent(this))
             }
         }
@@ -267,6 +317,7 @@ class CallService : InCallService() {
     override fun onDestroy() {
         super.onDestroy()
         callScreenWatch.stop()
+        OnlineLookup.removeListener(onlineLookupListener)
         callNotificationManager.cancelNotification()
         if (isVolumeWatcherRegistered) {
             try {

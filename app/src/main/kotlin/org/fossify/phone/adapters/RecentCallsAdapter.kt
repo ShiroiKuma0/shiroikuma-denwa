@@ -76,6 +76,9 @@ import org.fossify.phone.extensions.formatCallDuration
 import org.fossify.phone.extensions.formatCallTime
 import org.fossify.phone.extensions.formatPhoneNumber
 import org.fossify.phone.extensions.getCallLogRegion
+import org.fossify.phone.extensions.numberOrigin
+import org.fossify.phone.extensions.showFlag
+import org.fossify.phone.extensions.showSpamMark
 import org.fossify.phone.extensions.setDefaultPhoneNumber
 import org.fossify.phone.extensions.getDayCode
 import org.fossify.phone.extensions.getSimSwipeColors
@@ -758,11 +761,16 @@ class RecentCallsAdapter(
                 // Line 2: the number this call used and the contact's label for it. Only where there is
                 // a contact — for a bare number line 1 already is the number.
                 val hasContact = !call.isUnknownNumber && name != call.phoneNumber
-                val numberLine = if (refreshItemsListener != null && hasContact) {
-                    numberWithLabel(call, matchingContact, formatPhoneNumbers)
-                } else {
-                    ""
+                val origin = activity.numberOrigin(call.phoneNumber, isContact = hasContact)
+                val numberLine = when {
+                    refreshItemsListener == null -> ""
+                    hasContact -> numberWithLabel(call, matchingContact, formatPhoneNumbers)
+                    // a number alone is on line 1 already; here stands where it is from
+                    else -> origin.place
                 }
+
+                itemRecentsSpam.showSpamMark(origin.spam)
+                itemRecentsNameFlag.showFlag(if (hasContact) 0 else origin.flag, itemRecentsName)
 
                 itemRecentsNumber.apply {
                     val shown = if (textToHighlight.isNotEmpty() && numberLine.contains(textToHighlight, true)) {
@@ -771,7 +779,7 @@ class RecentCallsAdapter(
                         SpannableString(numberLine)
                     }
                     // the label after the “·” keeps its own colour; the number before it is the paler one
-                    val labelStart = numberLine.indexOf(NUMBER_LABEL_SEPARATOR)
+                    val labelStart = if (hasContact) numberLine.indexOf(NUMBER_LABEL_SEPARATOR) else -1
                     if (labelStart >= 0) {
                         shown.setSpan(
                             ForegroundColorSpan(numberLabelColor),
@@ -793,6 +801,7 @@ class RecentCallsAdapter(
                         else -> View.GONE
                     }
                 }
+                itemRecentsNumberFlag.showFlag(if (hasContact && numberLine.isNotEmpty()) origin.flag else 0, itemRecentsNumber)
 
                 itemRecentsDateTime.apply {
                     text = if (refreshItemsListener == null) {
@@ -859,12 +868,17 @@ class RecentCallsAdapter(
                         null
                     }
 
-                    text = location
+                    val isForeign = origin.country.isNotEmpty()
+                    text = if (isForeign) origin.country else location
                     setTextColor(countryColor)
                     setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize)
                     applyThemeFont(ThemeSlot.CALL_LOG_COUNTRY)
+                    // a side note to the time beside it, so smaller than it; a still smaller size set on the UI page stands
+                    val largest = itemRecentsDateTime.textSize * COUNTRY_FONT_SCALE
+                    if (textSize > largest) setTextSize(TypedValue.COMPLEX_UNIT_PX, largest)
+                    // a foreign number alone has its country on line 2
                     beVisibleIf(
-                        phoneNumber != null
+                        if (isForeign) hasContact || refreshItemsListener == null else phoneNumber != null
                                 && phoneNumber.countryCodeSource != Phonenumber.PhoneNumber.CountryCodeSource.FROM_DEFAULT_COUNTRY
                                 && (location != locale.displayCountry || matchingContact == null)
                     )
@@ -1068,6 +1082,7 @@ class RecentCallsAdapter(
         const val DAY_HEADER_FONT_SCALE = 0.76f
         const val NUMBER_LINE_FONT_SCALE = 0.78f
         private const val SIM_TEXT_SCALE = 0.85f
+        private const val COUNTRY_FONT_SCALE = 0.65f
         private const val NUMBER_LABEL_SEPARATOR = " · "
     }
 }

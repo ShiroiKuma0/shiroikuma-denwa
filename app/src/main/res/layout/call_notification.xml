@@ -6,22 +6,74 @@
     android:layout_height="match_parent"
 >
 
-    <TextView
-        android:id="@+id/notification_caller_name"
-        style="@style/TextAppearance.Compat.Notification.Title"
+    <!-- Who calls; before a foreign number its flag, after a reported one the red mark. -->
+    <LinearLayout
+        android:id="@+id/notification_caller"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/bigger_text_size"
-        android:textStyle="bold"
-        android:textDirection="firstStrongLtr"
-        tools:text="Caller name" />
+        android:layout_toStartOf="@+id/notification_thumbnail"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/notification_flag"
+            android:layout_width="@dimen/call_notification_origin_icon_size"
+            android:layout_height="@dimen/call_notification_origin_icon_size"
+            android:layout_marginEnd="@dimen/small_margin"
+            android:contentDescription="@null"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/notification_caller_name"
+            style="@style/TextAppearance.Compat.Notification.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textDirection="firstStrongLtr"
+            android:textSize="@dimen/bigger_text_size"
+            android:textStyle="bold"
+            tools:text="Caller name" />
+
+        <RelativeLayout
+            android:id="@+id/notification_spam"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/medium_margin"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/notification_spam_ground"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignStart="@+id/notification_spam_text"
+                android:layout_alignTop="@+id/notification_spam_text"
+                android:layout_alignEnd="@+id/notification_spam_text"
+                android:layout_alignBottom="@+id/notification_spam_text"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/spam_pill_mask" />
+
+            <TextView
+                android:id="@+id/notification_spam_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/spam_mark_padding"
+                android:textSize="@dimen/spam_mark_text_size"
+                android:textStyle="bold"
+                tools:text="Spam · 12" />
+
+        </RelativeLayout>
+
+    </LinearLayout>
 
     <!-- Which app the call is in — its launcher icon and name — and what the call is doing. -->
     <LinearLayout
         android:id="@+id/notification_origin"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/notification_caller_name"
+        android:layout_below="@+id/notification_caller"
         android:layout_toStartOf="@+id/notification_thumbnail"
         android:gravity="center_vertical"
         android:orientation="horizontal">

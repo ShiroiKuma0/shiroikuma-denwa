@@ -40,6 +40,8 @@ class MissedCallNotifier(private val context: Context) {
             .setCategory(NotificationCompat.CATEGORY_MISSED_CALL)
             .setAutoCancel(true)
             .setShowWhen(false)
+            // an unknown foreign caller did not ring, so having missed it makes no sound either
+            .setSilent(ForeignCalls.isQuiet(context, number))
             .setContentIntent(openRecentsIntent())
 
         if (count > 1) {

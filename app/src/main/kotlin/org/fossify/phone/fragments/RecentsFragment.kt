@@ -38,6 +38,7 @@ import org.fossify.phone.extensions.hasSameTailAs
 import org.fossify.phone.extensions.runAfterAnimations
 import org.fossify.phone.extensions.startAddContactIntent
 import org.fossify.phone.extensions.startCallWithConfirmationCheck
+import org.fossify.phone.helpers.OnlineLookup
 import org.fossify.phone.extensions.startContactDetailsIntent
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.helpers.T9Helper
@@ -64,6 +65,21 @@ class RecentsFragment(
         super.onFinishInflate()
         binding = FragmentRecentsBinding.bind(this)
         innerBinding = RecentsInnerBinding(binding)
+    }
+
+    // a spam mark or a network found while the rows are on screen
+    private val onlineLookupListener: () -> Unit = {
+        post { recentsAdapter?.apply { notifyItemRangeChanged(0, itemCount) } }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        OnlineLookup.addListener(onlineLookupListener)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        OnlineLookup.removeListener(onlineLookupListener)
     }
 
     override fun setupFragment() {

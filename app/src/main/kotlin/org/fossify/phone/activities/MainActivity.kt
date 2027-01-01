@@ -42,6 +42,7 @@ import org.fossify.phone.R
 import org.fossify.phone.adapters.ViewPagerAdapter
 import org.fossify.phone.databinding.ActivityMainBinding
 import org.fossify.phone.dialogs.ChangeSortingDialog
+import org.fossify.phone.dialogs.FilesAccessRequest
 import org.fossify.phone.dialogs.FilterContactSourcesDialog
 import org.fossify.phone.dialogs.PendingRestoreDialog
 import org.fossify.phone.extensions.clearMissedCalls
@@ -100,6 +101,7 @@ class MainActivity : SimpleActivity() {
             onNotDefaultDialer = { launchSetDefaultDialerIntent() }
         )
     }
+    private val filesAccess by lazy { FilesAccessRequest(this) }
     private var pendingRestoreDialog: PendingRestoreDialog? = null
     // A tab renrakusaki's bottom bar asked us to open, as a page position; consumed by the first tab
     // selection that runs after the launch, so a cold start lands on it instead of the default tab.
@@ -116,6 +118,7 @@ class MainActivity : SimpleActivity() {
         appLaunched(BuildConfig.APPLICATION_ID)
         requestedTab = takeRequestedTab()
         takeRecentsFilter()
+        if (savedInstanceState == null) takeStartByHand()
         setupOptionsMenu()
         refreshMenuItems()
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.mainTabsHolder))
@@ -225,6 +228,7 @@ class MainActivity : SimpleActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        takeStartByHand()
         takeRequestedTab()?.let { binding.mainTabsHolder.getTabAt(it)?.select() }
         takeRecentsFilter()
     }
@@ -275,6 +279,7 @@ class MainActivity : SimpleActivity() {
     override fun onDestroy() {
         super.onDestroy()
         EventBus.getDefault().unregister(this)
+        filesAccess.onDestroyed()
     }
 
     private fun refreshMenuItems() {
@@ -836,6 +841,17 @@ class MainActivity : SimpleActivity() {
     // arriving when the 電話 tab on their copy of the shared bar is tapped. Consumed on read, and honored
     // only for a
     // tab that stays in the dialer — a request for Contacts or Favorites would bounce us straight back out.
+    // Only an opening from the launcher: not a sister app's tab, nor a request from another app
+    private fun takeStartByHand() {
+        if (intent.getBooleanExtra(STARTED_BY_HAND, false)) filesAccess.onStarted()
+        intent.removeExtra(STARTED_BY_HAND)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        filesAccess.onFocusChanged(hasFocus)
+    }
+
     private fun takeRequestedTab(): Int? {
         val wantedMask = intent.getIntExtra(CONTACTS_APP_OPEN_TAB_EXTRA, 0)
         if (wantedMask == 0) {
@@ -958,4 +974,8 @@ class MainActivity : SimpleActivity() {
         getRecentsFragment()?.refreshItems()
     }
 
+    companion object {
+        /** The launcher's icon was tapped ([SplashActivity]). */
+        const val STARTED_BY_HAND = "shiroikuma_started_by_hand"
+    }
 }

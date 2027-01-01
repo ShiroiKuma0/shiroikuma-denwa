@@ -1,22 +1,22 @@
 package org.fossify.phone.activities
 
-import org.fossify.phone.extensions.ThemeSlot
-import org.fossify.phone.extensions.themeColor
-import org.fossify.commons.extensions.circleDrawable
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Menu
 import androidx.activity.result.contract.ActivityResultContracts
+import java.util.Locale
+import kotlin.system.exitProcess
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.fossify.commons.activities.ManageBlockedNumbersActivity
 import org.fossify.commons.dialogs.ChangeDateTimeFormatDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
-import org.fossify.phone.dialogs.AlphaColorPickerDialog
 import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.beVisibleIf
+import org.fossify.commons.extensions.circleDrawable
+import org.fossify.commons.extensions.getCurrentFormattedDateTime
 import org.fossify.commons.extensions.getFontSizeText
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
@@ -39,9 +39,9 @@ import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.RadioItem
 import org.fossify.phone.R
 import org.fossify.phone.databinding.ActivitySettingsBinding
-import org.fossify.phone.dialogs.ExportCallHistoryDialog
+import org.fossify.phone.dialogs.AlphaColorPickerDialog
 import org.fossify.phone.dialogs.ManageVisibleTabsDialog
-import org.fossify.phone.extensions.restyleSettingsPage
+import org.fossify.phone.extensions.ThemeSlot
 import org.fossify.phone.extensions.areMultipleSIMsAvailable
 import org.fossify.phone.extensions.canLaunchAccountsConfiguration
 import org.fossify.phone.extensions.config
@@ -49,26 +49,21 @@ import org.fossify.phone.extensions.getInstalledContactsAppPackage
 import org.fossify.phone.extensions.getRequestCallRedirectionRoleIntent
 import org.fossify.phone.extensions.isCallRedirectionRoleHeld
 import org.fossify.phone.extensions.launchAccountsConfiguration
+import org.fossify.phone.extensions.restyleSettingsPage
+import org.fossify.phone.extensions.themeColor
+import org.fossify.phone.filedialog.OpenFile
+import org.fossify.phone.filedialog.OpenRequest
+import org.fossify.phone.filedialog.SaveFile
+import org.fossify.phone.filedialog.SaveRequest
+import org.fossify.phone.filedialog.SkFileKind
+import org.fossify.phone.filedialog.SkFiles
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.models.RecentCall
-import java.util.Locale
-import kotlin.system.exitProcess
 
 class SettingsActivity : SimpleActivity() {
-    companion object {
-        private const val CALL_HISTORY_FILE_TYPE = "application/json"
-        private val IMPORT_CALL_HISTORY_FILE_TYPES = buildList {
-            add("application/json")
-            if (!isQPlus()) {
-                // Workaround for https://github.com/FossifyOrg/Messages/issues/88
-                add("application/octet-stream")
-            }
-        }
-    }
-
     private val binding by viewBinding(ActivitySettingsBinding::inflate)
     private val getContent =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        registerForActivityResult(OpenFile()) { uri ->
             if (uri != null) {
                 toast(R.string.importing)
                 importCallHistory(uri)
@@ -84,7 +79,7 @@ class SettingsActivity : SimpleActivity() {
             setupSimRedirection()
         }
 
-    private val saveDocument = registerForActivityResult(ActivityResultContracts.CreateDocument(CALL_HISTORY_FILE_TYPE)) { uri ->
+    private val saveDocument = registerForActivityResult(SaveFile()) { uri ->
         if (uri != null) {
             toast(R.string.exporting)
             RecentsHelper(this).getRecentCalls(queryLimit = Int.MAX_VALUE) { recents ->
@@ -498,15 +493,14 @@ class SettingsActivity : SimpleActivity() {
 
     private fun setupCallsExport() {
         binding.settingsExportCallsHolder.setOnClickListener {
-            ExportCallHistoryDialog(this) { filename ->
-                saveDocument.launch("$filename.json")
-            }
+            val name = "call_history_${getCurrentFormattedDateTime()}.json"
+            saveDocument.launch(SaveRequest(R.string.export_call_history, SkFileKind.CALL_HISTORY, name))
         }
     }
 
     private fun setupCallsImport() {
         binding.settingsImportCallsHolder.setOnClickListener {
-            getContent.launch(IMPORT_CALL_HISTORY_FILE_TYPES.toTypedArray())
+            getContent.launch(OpenRequest(R.string.sk_files_import_calls, SkFileKind.CALL_HISTORY))
         }
     }
 
@@ -540,7 +534,7 @@ class SettingsActivity : SimpleActivity() {
             toast(R.string.no_entries_for_exporting)
         } else {
             try {
-                val outputStream = contentResolver.openOutputStream(uri)!!
+                val outputStream = SkFiles.write(this, uri)!!
 
                 val jsonString = Json.encodeToString(recents)
                 outputStream.use {

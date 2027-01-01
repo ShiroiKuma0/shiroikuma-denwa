@@ -497,6 +497,64 @@ One look for every sister app with calls (電話, 臨電話, Jami); it replaced 
 - **No banner over a screen we raise ourselves**: `CallService` posts an incoming call on the quiet channel when
   it starts `CallActivity` itself, and on the loud one after 1.5 s if that screen has not come up.
 
+## Unknown callers — flags, foreign calls that do not ring, the Spam mark (2026-12-30)
+
+Three features taken over from 臨電話, so that both histories and call screens stay alike. Its side is
+`SkCountry`, `SkFlags`, `SkForeignCalls` and `SkOnlineId`; **change a rule or a table in both apps.**
+
+- **Country and flag** (`helpers/NumberCountry.kt`, `helpers/CountryFlags.kt`, `extensions/NumberOrigin.kt`): only for a
+  number written with a country code other than the Czech one. In a history row the flag stands **before the
+  number**, on whichever line that is (白い熊's choice; a flag beside the country's name was rejected). A foreign
+  caller who is only a number has country · network on line 2; under a name the country stands at the right end of
+  line 3, at most 65 % of the time's size. The images are bundled (`drawable-nodpi/flag_*.png`), drawn by
+  `python3 tools/flags.py`, which also writes `CountryFlags.kt`: run it when a country is added.
+- **Unknown foreign callers do not ring** (`helpers/ForeignCalls.kt`; `config.quietForeignCalls`, on by default, and
+  `config.ringingCountries`, empty by default). `SimpleCallScreeningService` answers Telecom with `setSilenceCall`
+  before anything sounds; `CallService.announceQuietly` keeps the call screen away and silences again as a fallback.
+  The call notification, without a full-screen intent, is the whole announcement, and the missed-call one is silent. A
+  bare or withheld number, a contact (連絡先's private ones too) and a Czech number always ring; when the contacts
+  cannot be read, everybody does.
+- **Spam mark** (`helpers/OnlineLookup.kt`; `config.onlineLookup`, on by default): a stranger's number that rings in
+  is looked up on tellows.cz and PhoneBlock side by side. **This is the only thing the `INTERNET` permission is
+  for**, and the number leaves the phone for it, which the switch's text says. The mark counts tellows' ratings (from
+  score 7 on) plus the larger of PhoneBlock's `votes` and `votesWildcard`. **Never read PhoneBlock's `rating`**: it is
+  `A_LEGITIMATE` for a number it never heard of. Nothing ever says that a caller is safe. Results are kept in the
+  preferences file `online_ids` and travel in `call_history.json` under `online`; the keys are stored, never rename
+  them. The history never asks by itself.
+- Switches and the list of countries: UI page → Unknown callers. Roles: `SPAM_GROUND`, `SPAM_TEXT`, `CALL_PLACE`.
+
+## File dialog and share dialog — our own, never the system's (2026-12-31)
+
+The forms are settled in the black-yellow-theme skill (“File dialog — one for every disk operation”, “Share dialog”).
+
+- **The file dialog** is `filedialog/`, in Compose — the only Compose code of the app; the versions in
+  `libs.versions.toml` are those the commons ask for. It is a port of 白い熊 走査's `sk/`: files named `Sk*` keep its
+  names so that a later change can be carried over. `SkTagNames.kt` comes from 書類管理's `skui/`, **never written anew**.
+- **Every place that saves, opens or chooses a directory uses `SaveFile`, `OpenFile` or `ChooseDirectory`**
+  (`FileDialogContracts.kt`) in `registerForActivityResult`, never `ActivityResultContracts.CreateDocument` and its kin.
+  They open `FileDialogActivity` (see-through), which asks for “All files access” once; where that is refused, Android's
+  picker comes instead. A new kind of file is a new `SkFileKind`.
+- **What comes back is `file:` from ours and `content:` from the picker**, and stored directories may be either: go
+  through `SkFiles.write` / `document` / `createIn` / `shown`, never `DocumentFile.fromTreeUri` or `openOutputStream`.
+- **The access to all files is asked for at every start by hand** where it is not granted (`dialogs/FilesAccessRequest.kt`, from
+  `MainActivity`; `SplashActivity` marks such a start): after any other request, never over a call or the lock screen.
+- Colours: `ThemeSlot.FILE_*`, `FOUND_*`, `FILTER_*` in `ThemeGroup.FILES`; `SkUi.kt` maps the dialog's own names to them
+  and is read once when the dialog opens. The tag list's path and the filters' order are `theme_…` keys, so they travel in
+  the Appearance export; what the dialog remembers by itself is in the preferences file `file_dialog`.
+- **The share dialog** is `sharedialog/` (Views, after 記事's `sk/SkShare.java`): `ShareDialog.show(activity, intent)` with
+  a plain `ACTION_SEND_MULTIPLE`, never `Intent.createChooser`. Its only place is Diagnostics → Share.
+- **Every pill has an editor** (`ShareEditor.kt`, after 書類管理's `skui/SkShareEditor.kt`; “Edit…” in the menu of a long press).
+  `SharePill` is a pill as it is by itself, `ShareEdit` only what was changed on it; the original name decides the first
+  order. The keys of `SharePill.GLYPHS` are stored and the same in every app: **never rename one.** The icon of any app
+  (`AppPicker.kt`) or a picture (`SharePicture.kt`) is kept as a PNG of 96 px with the edit. The manifest's query for `MAIN` is what
+  lets the list see all apps. A new destination changes a
+  pill's key, so order, links and edits are written together (`Config.keepShare`), through `ShareLinks` only.
+- **Direct targets** (`ShareDestination.kt`): the contract's picture is checked, encoded anew and kept with the pill; a
+  protected contact opens the editor first and is not kept before “Add”. We share files only, so `shiroikuma.share.TEXT` is not asked for.
+- **Not reached:** the commons' own screens. Import and export of blocked numbers still show Android's picker, and
+  About → “Invite friends” the system's sheet: `ManageBlockedNumbersActivity` and `AboutActivity` are final, their
+  launchers private and the blocked-numbers screen `internal`. It needs a change in the commons fork.
+
 ## Menus are pill menus, with icons coloured by role
 
 Every popup row in the app — a call-log row's ⋮, the top bar's and the action mode's overflow, commons'

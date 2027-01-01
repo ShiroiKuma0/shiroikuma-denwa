@@ -1,6 +1,5 @@
 package org.fossify.phone.helpers
 
-import org.fossify.commons.helpers.UI_ROLE_PREFIX
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
@@ -8,6 +7,16 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.annotation.StringRes
 import androidx.documentfile.provider.DocumentFile
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.io.OutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.commons.helpers.ACCENT_COLOR
 import org.fossify.commons.helpers.APP_ICON_COLOR
@@ -23,22 +32,14 @@ import org.fossify.commons.helpers.IS_SYSTEM_THEME_ENABLED
 import org.fossify.commons.helpers.LAST_VERSION
 import org.fossify.commons.helpers.PRIMARY_COLOR
 import org.fossify.commons.helpers.TEXT_COLOR
+import org.fossify.commons.helpers.UI_ROLE_PREFIX
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isRPlus
 import org.fossify.phone.BuildConfig
 import org.fossify.phone.R
+import org.fossify.phone.filedialog.SkFiles
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
-import java.io.File
-import java.io.FileOutputStream
-import java.io.OutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 
 /**
  * (current, total, unit, text) — the progress channel of a headless export. Real counts only: [text] is
@@ -319,11 +320,9 @@ object SettingsExport {
         val delete: () -> Unit,
     )
 
-    /** The configured export folder (a persisted SAF tree), or null when none was ever picked. */
+    /** The configured export directory — a real path, or the tree Android's picker gave —, or null when none was ever picked. */
     fun configuredDir(context: Context): DocumentFile? =
-        configuredDirUri(context)
-            ?.let { runCatching { DocumentFile.fromTreeUri(context, it) }.getOrNull() }
-            ?.takeIf { it.isDirectory }
+        configuredDirUri(context)?.let { SkFiles.document(context, it) }
 
     /** The raw persisted tree URI, for the Export/Import panel's folder picker. */
     fun configuredDirUri(context: Context): Uri? =
@@ -364,10 +363,10 @@ object SettingsExport {
         }
 
         val dir = configuredDir(context) ?: return null
-        val file = dir.createFile("application/zip", name) ?: error("cannot create a file in ${dir.name}")
+        val file = SkFiles.createIn(dir, "application/zip", name) ?: error("cannot create a file in ${dir.name}")
         return Target(
             displayPath = displayPathOf(file.uri),
-            open = { context.contentResolver.openOutputStream(file.uri) ?: error("cannot open ${file.uri}") },
+            open = { SkFiles.write(context, file.uri) ?: error("cannot open ${file.uri}") },
             size = { file.length() },
             delete = { file.delete() },
         )
@@ -393,6 +392,7 @@ object SettingsExport {
      * so the automation reply names a path 白い熊 can actually open. Falls back to the URI.
      */
     private fun displayPathOf(uri: Uri): String {
+        if (SkFiles.isPath(uri)) return uri.path!!
         val docId = runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull() ?: return uri.toString()
         val volume = docId.substringBefore(':', "")
         val relative = docId.substringAfter(':', "")

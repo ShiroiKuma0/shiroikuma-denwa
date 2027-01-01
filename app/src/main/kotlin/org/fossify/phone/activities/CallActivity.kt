@@ -99,6 +99,7 @@ class CallActivity : SimpleActivity() {
     private var isMicrophoneOff = false
     private var isCallEnded = false
     private var callContact: CallContact? = null
+    private val onlineLookupListener: () -> Unit = { runOnUiThread { updateNumberOrigin() } }
     private var proximityWakeLock: PowerManager.WakeLock? = null
     private var screenOnWakeLock: PowerManager.WakeLock? = null
     private var callDuration = 0
@@ -168,11 +169,13 @@ class CallActivity : SimpleActivity() {
     override fun onStart() {
         super.onStart()
         isShown = true
+        OnlineLookup.addListener(onlineLookupListener)
     }
 
     override fun onStop() {
         super.onStop()
         isShown = false
+        OnlineLookup.removeListener(onlineLookupListener)
     }
 
     override fun onResume() {
@@ -684,6 +687,7 @@ class CallActivity : SimpleActivity() {
             // the same test decides the Message button: a withheld caller has no number to text
             callDeclineMessage.beVisibleIf(canBlock)
             callerDetails.showCallerDetails(callContact, getString(R.string.unknown_caller))
+            updateNumberOrigin()
 
             shadeCallText()
 
@@ -696,13 +700,25 @@ class CallActivity : SimpleActivity() {
         }
     }
 
+    /** The flag and country of a foreign number, and what was found online about a caller nobody here knows. */
+    private fun updateNumberOrigin() = binding.apply {
+        val contact = callContact ?: return@apply
+        val isContact = contact.name.isNotEmpty() && contact.name != contact.number
+        val origin = numberOrigin(CallManager.getPrimaryCall().getRawNumber(), isContact)
+        callSpamMark.showSpamMark(origin.spam)
+        callPlaceHolder.beVisibleIf(origin.place.isNotEmpty())
+        callPlaceName.text = origin.place
+        callPlaceFlag.showFlag(origin.flag, callPlaceName)
+    }
+
     /** The text may stand on the faded end of a picture; a shadow in the ground's colour keeps it readable. */
     private fun shadeCallText() {
         val radius = POSTER_SHADOW_DP * resources.displayMetrics.density
         val ground = themeColor(ThemeSlot.BACKGROUND)
+        val onTheirOwnGround = setOf(R.id.call_sim_id, R.id.call_spam_mark)
         fun shade(view: View) {
             when (view) {
-                is TextView -> if (view.id != R.id.call_sim_id) view.setShadowLayer(radius, 0f, 0f, ground)
+                is TextView -> if (view.id !in onTheirOwnGround) view.setShadowLayer(radius, 0f, 0f, ground)
                 is ViewGroup -> view.children.forEach(::shade)
             }
         }
@@ -1441,6 +1457,7 @@ class CallActivity : SimpleActivity() {
         callOriginIcon.setImageDrawable(ownLauncherIcon())
         applyTextRole(callOriginName, ThemeSlot.CALL_ORIGIN)
         applyTextRole(callSimName, ThemeSlot.CALL_SIM_NAME)
+        applyTextRole(callPlaceName, ThemeSlot.CALL_PLACE)
         applyTextRole(callStatusLabel, ThemeSlot.CALL_STATUS)
         applyTextRole(holdStatusLabel, ThemeSlot.CALL_STATUS)
         holdStatusLabel.setTextColor(themeColor(ThemeSlot.CALL_ON_HOLD))

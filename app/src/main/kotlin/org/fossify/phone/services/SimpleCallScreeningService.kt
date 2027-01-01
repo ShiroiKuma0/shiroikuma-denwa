@@ -7,6 +7,10 @@ import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.isNumberBlocked
 import org.fossify.commons.helpers.ContactLookupResult
 import org.fossify.commons.helpers.SimpleContactsHelper
+import org.fossify.commons.helpers.isQPlus
+import org.fossify.phone.helpers.Diag
+import org.fossify.phone.helpers.ForeignCalls
+import org.fossify.phone.helpers.OnlineLookup
 
 class SimpleCallScreeningService : CallScreeningService() {
 
@@ -34,11 +38,24 @@ class SimpleCallScreeningService : CallScreeningService() {
     }
 
     private fun respondToCall(callDetails: Call.Details, isBlocked: Boolean) {
+        val number = callDetails.handle?.schemeSpecificPart
+        // An unknown foreign caller gets through without a sound; see ForeignCalls.
+        val isQuiet = !isBlocked && ForeignCalls.isQuiet(this, number)
+        if (!isBlocked) {
+            OnlineLookup.onRinging(this, number)
+        }
+
+        Diag.log(Diag.Kind.CALLS) { "screened $number blocked=$isBlocked quiet=$isQuiet" }
         val response = CallResponse.Builder()
             .setDisallowCall(isBlocked)
             .setRejectCall(isBlocked)
             .setSkipCallLog(isBlocked)
             .setSkipNotification(isBlocked)
+            .apply {
+                if (isQPlus()) {
+                    setSilenceCall(isQuiet)
+                }
+            }
             .build()
 
         respondToCall(callDetails, response)

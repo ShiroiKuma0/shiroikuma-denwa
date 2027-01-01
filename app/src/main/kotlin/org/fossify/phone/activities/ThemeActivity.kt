@@ -1,56 +1,48 @@
 package org.fossify.phone.activities
 
-import org.fossify.commons.extensions.circleDrawable
-import org.fossify.commons.helpers.UiRole
-import org.fossify.commons.helpers.UiRoleSection
-import org.fossify.commons.helpers.resetUiColor
-import org.fossify.commons.helpers.setUiColor
-import org.fossify.commons.helpers.uiColor
-import org.fossify.commons.extensions.beGone
-import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.getColoredDrawableWithColor
-import org.fossify.commons.extensions.rippleDrawable
-import org.fossify.phone.extensions.resetAllThemeColors
-import org.fossify.phone.extensions.rolesShownAsSlots
-import com.google.android.material.chip.ChipGroup
-import android.view.DragEvent
-import android.view.HapticFeedbackConstants
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.util.TypedValue
+import android.view.DragEvent
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
-import android.provider.DocumentsContract
-import android.util.TypedValue
-import android.view.Gravity
-import org.fossify.commons.extensions.formatSize
-import org.fossify.phone.helpers.Diag
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.chip.ChipGroup
+import java.io.File
+import java.io.OutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.adjustAlpha
+import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
+import org.fossify.commons.extensions.beVisibleIf
+import org.fossify.commons.extensions.circleDrawable
+import org.fossify.commons.extensions.formatSize
+import org.fossify.commons.extensions.getColoredDrawableWithColor
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.getPhoneNumberTypeText
 import org.fossify.commons.extensions.hasPermission
+import org.fossify.commons.extensions.rippleDrawable
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.viewBinding
@@ -58,8 +50,13 @@ import org.fossify.commons.helpers.ContactsHelper
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_SEND_SMS
+import org.fossify.commons.helpers.UiRole
+import org.fossify.commons.helpers.UiRoleSection
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isRPlus
+import org.fossify.commons.helpers.resetUiColor
+import org.fossify.commons.helpers.setUiColor
+import org.fossify.commons.helpers.uiColor
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.RadioItem
 import org.fossify.phone.R
@@ -78,6 +75,7 @@ import org.fossify.phone.dialogs.AlphaColorPickerDialog
 import org.fossify.phone.dialogs.DeclineMessagesEditor
 import org.fossify.phone.dialogs.ExportImportDialog
 import org.fossify.phone.dialogs.FontPickerDialog
+import org.fossify.phone.dialogs.RingingCountriesDialog
 import org.fossify.phone.dialogs.SelectContactDialog
 import org.fossify.phone.extensions.CallDurationFormat
 import org.fossify.phone.extensions.CallTimeFormat
@@ -92,21 +90,34 @@ import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.dropRenrakusakiCopies
 import org.fossify.phone.extensions.fontDisplayName
 import org.fossify.phone.extensions.importFont
+import org.fossify.phone.extensions.resetAllThemeColors
 import org.fossify.phone.extensions.resetThemeColor
+import org.fossify.phone.extensions.rolesShownAsSlots
+import org.fossify.phone.extensions.setSimColor
 import org.fossify.phone.extensions.setThemeColor
 import org.fossify.phone.extensions.setThemeDimenDp
-import org.fossify.phone.extensions.setSimColor
-import org.fossify.phone.extensions.simColor
 import org.fossify.phone.extensions.showFontSample
+import org.fossify.phone.extensions.simColor
 import org.fossify.phone.extensions.themeColor
 import org.fossify.phone.extensions.themeDimenDp
+import org.fossify.phone.filedialog.ChooseDirectory
+import org.fossify.phone.filedialog.DirectoryRequest
+import org.fossify.phone.filedialog.OpenFile
+import org.fossify.phone.filedialog.OpenRequest
+import org.fossify.phone.filedialog.SaveFile
+import org.fossify.phone.filedialog.SaveRequest
+import org.fossify.phone.filedialog.SkFileKind
+import org.fossify.phone.filedialog.SkFiles
+import org.fossify.phone.sharedialog.ShareDialog
 import org.fossify.phone.helpers.CallFieldEntry
-import org.fossify.phone.helpers.DeclineMessagesPrefs
 import org.fossify.phone.helpers.CallScreenConfig
+import org.fossify.phone.helpers.DeclineMessagesPrefs
+import org.fossify.phone.helpers.Diag
 import org.fossify.phone.helpers.MAX_FONT_SIZE_SP
+import org.fossify.phone.helpers.NumberCountry
+import org.fossify.phone.helpers.OnlineLookup
 import org.fossify.phone.helpers.SIM_COLOR_UNSET
 import org.fossify.phone.helpers.SettingsExport
-import java.io.OutputStream
 
 // Every customizable setting for 白い熊 電話, as the black-yellow-theme skill lays a UI page out: the way to
 // the app's own settings, a draggable chip index, then the sections — each a folding block, folded
@@ -216,29 +227,40 @@ class ThemeActivity : SimpleActivity() {
     private val eximSelected = SettingsExport.Item.defaultSelected.toMutableSet()
     private var eximPanel: ExportImportDialog? = null
 
-    private val eximFolderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val eximFolderPicker = registerForActivityResult(ChooseDirectory()) { uri ->
         if (uri != null) onEximFolderPicked(uri)
     }
 
     private val eximSaveAs =
-        registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        registerForActivityResult(SaveFile()) { uri ->
             if (uri != null) runEximExport(uri.lastPathSegment ?: SettingsExport.exportFileName()) {
-                contentResolver.openOutputStream(uri)
+                SkFiles.write(this, uri)
             }
         }
 
-    private val eximImportPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    private val eximImportPicker = registerForActivityResult(OpenFile()) { uri ->
         if (uri != null) runEximImport(uri)
     }
 
     // Diagnostics: the export's directory picker, and whether "keep for" changed (clean up on leaving).
     private var diagCleanupDue = false
-    private val diagExportPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val diagExportPicker = registerForActivityResult(ChooseDirectory()) { uri ->
         if (uri != null) runDiagExport(uri)
     }
 
-    private val fontImportLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    private val fontImportLauncher = registerForActivityResult(OpenFile()) { uri ->
         onFontImported(uri)
+    }
+
+    // The tag list is read by its path whenever something is searched, so only a file with a path will do.
+    private val tagListPicker = registerForActivityResult(OpenFile()) { uri ->
+        val file = SkFiles.directory(uri)
+        if (file != null) {
+            config.tagListPath = file.path
+            buildRows()
+        } else if (uri != null) {
+            toast(R.string.sk_tag_list_not_here)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -303,6 +325,9 @@ class ThemeActivity : SimpleActivity() {
 
         section("exim", R.string.eim_title) { addExportImportSection(primaryColor) }
         section("decline", R.string.sk_decline_settings) { addDeclineMessagesSection(primaryColor) }
+        section("callers", R.string.unknown_callers_section) { addUnknownCallersRows(subRowIndent) }
+        section("files", R.string.sk_files_section) { addFileDialogRows() }
+        groupSection("share", ThemeGroup.SHARE)
         groupSection("foundation", ThemeGroup.FOUNDATION)
         groupSection("page", ThemeGroup.PAGE)
         groupSection("search", ThemeGroup.SEARCH)
@@ -546,6 +571,8 @@ class ThemeActivity : SimpleActivity() {
         addSlotRow(ThemeSlot.CALL_LOG_DURATION, subRowIndent)
         addSlotRow(ThemeSlot.CALL_LOG_COUNTRY, subRowIndent)
         addColorRow(ThemeSlot.CALL_LOG_FILTER_BANNER, subRowIndent)
+        addColorRow(ThemeSlot.SPAM_GROUND, subRowIndent)
+        addColorRow(ThemeSlot.SPAM_TEXT, subRowIndent)
         addSubgroup(R.string.theme_subgroup_call_log_actions, primaryColor)
         addColorRow(ThemeSlot.CALL_LOG_ACTION_MESSAGE, subRowIndent)
         addColorRow(ThemeSlot.CALL_LOG_ACTION_CALL, subRowIndent)
@@ -589,6 +616,30 @@ class ThemeActivity : SimpleActivity() {
         }
     }
 
+    // Callers nobody here knows: foreign ones do not ring (ForeignCalls), all are looked up (OnlineLookup).
+    private fun addUnknownCallersRows(subRowIndent: Int) {
+        addSwitchRow(
+            R.string.quiet_foreign, config.quietForeignCalls, rowIndent,
+            getString(R.string.quiet_foreign_desc), RowIcon.SECRET,
+        ) { config.quietForeignCalls = it }
+
+        val ringing = config.ringingCountries.map(NumberCountry::displayName).sorted().joinToString(", ")
+        addActionRow(
+            getString(R.string.ringing_countries),
+            ringing.ifEmpty { getString(R.string.ringing_countries_none) },
+            subRowIndent, main = false, icon = RowIcon.CALL,
+        ) { RingingCountriesDialog(this) { buildRows() } }
+
+        // the number leaves the phone for this, which is why it has a switch and says so
+        addSwitchRow(
+            R.string.online_lookup, config.onlineLookup, rowIndent,
+            getString(R.string.online_lookup_desc), RowIcon.SHARE,
+        ) {
+            config.onlineLookup = it
+            OnlineLookup.changed()
+        }
+    }
+
     private fun addSimRows() {
         addSimColorRow(simId = 1, indent = rowIndent)
         addSimColorRow(simId = 2, indent = rowIndent)
@@ -602,6 +653,30 @@ class ThemeActivity : SimpleActivity() {
     }
 
     // Housekeeping: both act in place, so neither pill has a ›.
+    // The file dialog: the access it lives on, the tag list of its search, its colours and the filters' measures.
+    private fun addFileDialogRows() {
+        addAllFilesAccessRow(rowIndent)
+        val list = config.tagListPath
+        addActionRow(
+            getString(R.string.sk_tag_list), list.ifEmpty { getString(R.string.sk_tag_list_none) }, rowIndent,
+            main = false, icon = RowIcon.DIRECTORY,
+        ) {
+            val start = File(list).parentFile?.let(Uri::fromFile)
+            tagListPicker.launch(OpenRequest(R.string.sk_tag_list, SkFileKind.ORG, start))
+        }
+        if (list.isNotEmpty()) {
+            addActionRow(
+                getString(R.string.sk_tag_list_clear), null, rowIndent, main = false, opens = false, icon = RowIcon.RESET,
+            ) {
+                config.tagListPath = ""
+                buildRows()
+            }
+        }
+        addNoteRow(getString(R.string.sk_tag_list_note), rowIndent)
+        slotRowsFor(ThemeGroup.FILES, rowIndent)
+        ThemeDimen.entries.filter { it.group == ThemeGroup.FILES }.forEach { addDimenRow(it, rowIndent) }
+    }
+
     private fun addMaintenanceRows() {
         addActionRow(
             getString(R.string.ui_reset_section_order), getString(R.string.ui_reset_section_order_desc), rowIndent,
@@ -609,6 +684,14 @@ class ThemeActivity : SimpleActivity() {
         ) {
             config.uiSectionOrder = ""
             buildRows()
+        }
+
+        addActionRow(
+            getString(R.string.sk_reset_filters), getString(R.string.sk_reset_filters_desc), rowIndent,
+            main = false, opens = false, icon = RowIcon.RESET,
+        ) {
+            config.fileFilterLayout = ""
+            toast(R.string.sk_reset_filters_done)
         }
 
         // Every colour role back on its default, after a red confirmation: it cannot be undone.
@@ -690,7 +773,7 @@ class ThemeActivity : SimpleActivity() {
         addKeepDaysRow(subRowIndent)
         addNoteRow(getString(R.string.diag_keep_note), subRowIndent)
 
-        val lastTree = Diag.getExportTree(this)?.lastPathSegment?.substringAfter(':')?.let { "/sdcard/$it" } ?: "/sdcard/tmp"
+        val lastTree = Diag.getExportTree(this)?.let(SkFiles::shown) ?: "/sdcard/tmp"
         addActionRow(
             getString(R.string.diag_export), getString(R.string.diag_export_descr, lastTree), subRowIndent,
             main = false, icon = RowIcon.DIRECTORY,
@@ -699,21 +782,15 @@ class ThemeActivity : SimpleActivity() {
                 toast(R.string.diag_nothing)
             } else {
                 // first offered at /sdcard/tmp, afterwards where the last export went
-                val tree = Diag.getExportTree(this)
-                diagExportPicker.launch(
-                    if (tree != null) {
-                        DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-                    } else {
-                        DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:tmp")
-                    }
-                )
+                val start = Diag.getExportTree(this) ?: Uri.fromFile(File(Environment.getExternalStorageDirectory(), "tmp"))
+                diagExportPicker.launch(DirectoryRequest(R.string.sk_files_for_diag, start))
             }
         }
         addActionRow(
             getString(R.string.diag_share), getString(R.string.diag_share_descr), subRowIndent, main = false,
             icon = RowIcon.SHARE,
         ) {
-            Diag.shareIntent(this)?.let(::startActivity) ?: toast(R.string.diag_nothing)
+            Diag.shareIntent(this)?.let { ShareDialog.show(this, it) } ?: toast(R.string.diag_nothing)
         }
         addActionRow(
             getString(R.string.diag_purge), getString(R.string.diag_purge_descr), subRowIndent,
@@ -852,7 +929,7 @@ class ThemeActivity : SimpleActivity() {
             // Red until a folder is chosen — nothing can be exported without one — then the accent.
             valueColor = if (dir == null) themeColor(ThemeSlot.WARNING) else null,
             icon = RowIcon.DIRECTORY,
-        ) { eximFolderPicker.launch(SettingsExport.configuredDirUri(this)) }
+        ) { pickEximDirectory() }
 
         addActionRow(
             title = getString(R.string.eim_open),
@@ -880,11 +957,14 @@ class ThemeActivity : SimpleActivity() {
         eximPanel = ExportImportDialog(
             activity = this,
             selected = eximSelected,
-            onPickFolder = { eximFolderPicker.launch(SettingsExport.configuredDirUri(this)) },
+            onPickFolder = { pickEximDirectory() },
             onExport = { onEximExport() },
             onImport = { onEximImport() },
         ).apply { show() }
     }
+
+    private fun pickEximDirectory() =
+        eximFolderPicker.launch(DirectoryRequest(R.string.sk_files_for_backup, SettingsExport.configuredDirUri(this)))
 
     private fun onEximFolderPicked(uri: Uri) {
         runCatching {
@@ -905,17 +985,21 @@ class ThemeActivity : SimpleActivity() {
         val dir = SettingsExport.configuredDir(this)
         if (dir == null) {
             // No folder configured: fall back to a one-off save-as rather than refusing outright.
-            runCatching { eximSaveAs.launch(SettingsExport.exportFileName()) }
+            runCatching {
+                eximSaveAs.launch(
+                    SaveRequest(R.string.sk_files_backup, SkFileKind.BACKUP, SettingsExport.exportFileName())
+                )
+            }
                 .onFailure { toast(org.fossify.commons.R.string.no_app_found) }
             return
         }
         val name = SettingsExport.exportFileName()
-        val file = dir.createFile("application/zip", name)
+        val file = SkFiles.createIn(dir, "application/zip", name)
         if (file == null) {
             toast(getString(R.string.eim_export_fail, dir.name))
             return
         }
-        runEximExport(name) { contentResolver.openOutputStream(file.uri) }
+        runEximExport(name) { SkFiles.write(this, file.uri) }
     }
 
     private fun runEximExport(name: String, openOut: () -> OutputStream?) {
@@ -937,7 +1021,11 @@ class ThemeActivity : SimpleActivity() {
             toast(R.string.eim_none_selected)
             return
         }
-        runCatching { eximImportPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
+        runCatching {
+            eximImportPicker.launch(
+                OpenRequest(R.string.sk_files_import_backup, SkFileKind.BACKUP, SettingsExport.configuredDirUri(this))
+            )
+        }
             .onFailure { toast(org.fossify.commons.R.string.no_app_found) }
     }
 
@@ -1121,8 +1209,12 @@ class ThemeActivity : SimpleActivity() {
             addTokenRow(indent)
         }
 
-        // All-files access: needed only so an automation broadcast can name an absolute backup
-        // directory outside Download/ and Documents/. API 30+ only.
+        addAllFilesAccessRow(indent)
+    }
+
+    // All-files access: what the file dialog lives on (without it Android's picker comes instead), and what lets an
+    // automation broadcast name an absolute backup directory outside Download/ and Documents/. API 30+ only.
+    private fun addAllFilesAccessRow(indent: Int) {
         if (isRPlus()) {
             val granted = Environment.isExternalStorageManager()
             // opens the system's own screen: a pill with a ›, its state beneath (red while missing)
@@ -1591,7 +1683,7 @@ class ThemeActivity : SimpleActivity() {
             onAddFont = {
                 pendingFontSlot = slot
                 pendingFontBinding = b
-                fontImportLauncher.launch(arrayOf("*/*"))
+                fontImportLauncher.launch(OpenRequest(R.string.sk_files_import_font, SkFileKind.FONT))
             },
             onPick = { fileName ->
                 config.setFontFamily(slot.key, fileName)
