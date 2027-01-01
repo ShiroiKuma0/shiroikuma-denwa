@@ -6,11 +6,11 @@
 
 **A privacy‑friendly dialer, supercharged for dual‑SIM power users.**
 
-A fork of [Fossify Phone](https://github.com/FossifyOrg/Phone) with **major additions**: a per‑contact default SIM that even **Android Auto** obeys, a call screen on the phone for the calls the car takes over, a caller block you decide the contents of, declining a call with a text sent from the SIM that was called, a full black/yellow theming system, swipe‑to‑call per SIM, a richer call log, a one‑zip backup that carries your call history and blocked numbers and cannot lose them on the way back, and a deep hand‑off to our Contacts fork.
+A fork of [Fossify Phone](https://github.com/FossifyOrg/Phone) with **major additions**: a per‑contact default SIM that even **Android Auto** obeys, a call screen on the phone for the calls the car takes over, a caller block you decide the contents of, unknown foreign callers that do not ring and a Spam mark for reported ones, declining a call with a text sent from the SIM that was called, a full black/yellow theming system, swipe‑to‑call per SIM, a richer call log, a one‑zip backup that carries your call history and blocked numbers and cannot lose them on the way back, and a deep hand‑off to our Contacts fork.
 
 Installs **side‑by‑side** with Fossify Phone (app id `shiroikuma.denwa`).
 
-**📥 Latest release: [`1.11.1+2026-11-18.01-51.gb41e524c+134`](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases)
+**📥 Latest release: [`1.11.1+2026-11-18.01-51.gb41e524c+138`](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases)
 
 </div>
 
@@ -131,6 +131,14 @@ button quietly disappears for callers who withhold their number, since there is 
 
 ---
 
+## 🌍 Strangers from abroad do not ring
+
+A call from a foreign number that is **not in your contacts** neither rings nor vibrates, and the call screen stays away. The notification tells you, and the call waits in the history with its **flag and country**. Your contacts always ring, wherever they call from, and you can let single countries ring as usual.
+
+Any other stranger is looked up **while the phone rings**: tellows.cz and PhoneBlock are asked, and a reported caller gets a red **Spam** mark with the number of reports. No mark only means that nothing is known — the app never claims that a caller is safe. The number is sent to those two sites for it, and this lookup is the only thing the app uses the internet for. Both features are on by default and each has its switch.
+
+---
+
 ## ↔️ Swipe to call on the right SIM
 
 Swipe a recent call **left for SIM 1, right for SIM 2**. The row sweeps out in one motion at your finger's speed, trailing your SIM colour to the end of the line, and the call is placed the moment it gets there. A short drag or a quick flick is enough. The row then stays filled with that colour, reading **Dialing…**, until the call screen is in front — so the second or two the system takes to set up the call never looks as if nothing happened.
@@ -169,7 +177,15 @@ An **Export / Import** page at the top of the UI screen writes everything the ap
 
 The call log is dumped as it really is, not as the Recents list shows it — which matters more than it sounds, because that list **hides calls from blocked numbers**, and a backup built on it would quietly lose exactly the calls from the people you blocked. Restoring deduplicates on the call's own timestamp, so putting a backup back onto a phone that still has part of its log adds what is missing instead of doubling everything, and restored calls arrive already read rather than as a few hundred fresh missed‑call notifications.
 
-Pick a backup folder once and the page tells you, every time you open it, when this app was last saved. And if the blocked numbers cannot be read at the moment you export — they need the dialer role — the export **fails and says so** instead of writing a perfectly good‑looking archive with an empty list inside it.
+Pick a backup directory once and the page tells you, every time you open it, when this app was last saved. And if the blocked numbers cannot be read at the moment you export — they need the dialer role — the export **fails and says so** instead of writing a perfectly good‑looking archive with an empty list inside it.
+
+---
+
+## 📂 Its own file dialog and share dialog
+
+Backups, call histories, fonts and diagnostics are saved and opened in the app's **own file dialog**: real paths, all storages, the directories used last, five ways to show the list, and a **search** by name, tags or regular expression through everything below. Without the access to all files, Android's picker takes its place.
+
+Diagnostics are shared through its **own share dialog**: one pill for each app, in your order, with direct targets in the sister apps. Every pill can have its own name, icon and colours.
 
 ---
 
@@ -177,7 +193,7 @@ Pick a backup folder once and the page tells you, every time you open it, when t
 
 The dialer answers the family's **保存復元** automation contract, so 白い熊 自由作業盤 can back it up headlessly alongside every sister app in a single run — no screens, no taps. It reports real progress counts while it works and replies with the exact path and size it wrote. **It is on out of the box and there is nothing to paste**: the authorization token is now an extra you can switch on, not the gate, because a pasted secret cannot survive the wipe this feature exists to recover from.
 
-It also **names the items it can save and says which should start ticked**, so the picker you see is the app's own answer rather than a guess — and a run in progress can be **stopped from outside**: the cancel unwinds the export at the next safe boundary and deletes what it had written, leaving your backup folder exactly as it found it.
+It also **names the items it can save and says which should start ticked**, so the picker you see is the app's own answer rather than a guess — and a run in progress can be **stopped from outside**: the cancel unwinds the export at the next safe boundary and deletes what it had written, leaving your backup directory exactly as it found it.
 
 ---
 

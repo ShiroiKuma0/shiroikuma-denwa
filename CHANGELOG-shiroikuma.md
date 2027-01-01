@@ -2,6 +2,54 @@
 
 Fork-only changes, newest first. Upstream Fossify Phone's own changelog stays in `CHANGELOG.md`.
 
+## 1.11.1+2026-11-18.01-51.gb41e524c+138 — 2027-01-01
+
+### 白い熊 電話
+
+Built on the same upstream commit as +134, `b41e524c` (2026-11-18), and on shiroikuma-commons 7.1.3-sk4; nothing new
+from upstream. Covers builds +135 to +138.
+
+#### Unknown callers
+- **The flag of a foreign number** stands before the number in the call history. A foreign caller who is only a number
+  has the country and, where known, the network on the second line; under a name the country stands at the right end of
+  the third line. The call screen shows the country too. Only numbers written with a country code other than the Czech
+  one are marked. The flags are part of the app.
+- **Unknown foreign callers do not ring.** A foreign number that is not in the contacts neither rings nor vibrates, and
+  the call screen stays away: the notification alone announces the call, the missed-call one comes silently, and the call
+  is in the history as usual. Contacts, those private to 連絡先 included, Czech numbers, numbers without a country code
+  and withheld numbers always ring, and so does everybody when the contacts cannot be read. On by default; single
+  countries can be set to ring as usual.
+- **Spam mark.** When a number that is not in the contacts rings, tellows.cz and PhoneBlock are asked about it, and a
+  reported caller gets a red mark with the number of reports on the call screen and in the history. No mark only means
+  that nothing is known. **The number is sent to both sites**, and the app has the internet permission for this only.
+  On by default, with a switch.
+- All of it is set on the UI page under “Unknown callers”. What was found online travels in the backup with the call
+  history.
+
+#### File dialog
+- **The app's own file dialog** takes the place of Android's picker for backups, the import and export of the call
+  history, fonts, the backup directory, the export of the diagnostics and the tag list. It shows real paths, the storages and the
+  directories used last, in one column, several columns, compact, or as tiles; it sorts by name, date, size or kind,
+  creates directories, and asks before it replaces a file.
+- **Search in it** by name, by tags, codes and years, or by regular expression, through all directories below the open
+  one, with filters that can be rearranged by dragging. A tag list in an Org file can be set.
+- **The access to all files is asked for when the app is opened**, until it is granted; never over a call or the lock
+  screen. Without it, Android's picker is used.
+- The old dialog that asked for the name of a call history export is gone; the name is typed in the file dialog.
+
+#### Share dialog
+- **The app's own share dialog** for the diagnostics, instead of the system's sheet: one pill for each app, in an order of
+  your own, with apps that can be hidden and direct targets in the sister apps.
+- **Every pill can be edited** after a long press: its name, its icon (a drawn one, that of any installed app, or a
+  picture), and its colours.
+
+#### Also
+- The colour picker has swatches, sliders for red, green and blue, and a live preview.
+- New colours on the UI page for the file dialog, its search and filters, the share dialog, the Spam mark and the
+  country.
+- The word “folder” is replaced by “directory” in the app's own texts.
+- Import and export of blocked numbers, and “Invite friends”, still use Android's picker and the system's sheet.
+
 ## 1.11.1+2026-11-18.01-51.gb41e524c+134 — 2026-12-30
 
 ### 白い熊 電話
