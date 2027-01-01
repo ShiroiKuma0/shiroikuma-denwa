@@ -2,6 +2,32 @@
 
 Fork-only changes, newest first. Upstream Fossify Phone's own changelog stays in `CHANGELOG.md`.
 
+## 1.11.1+2026-11-18.01-51.gb41e524c+141 — 2027-01-01
+
+### 白い熊 電話
+
+Built on the same upstream commit as +138, `b41e524c` (2026-11-18), and on shiroikuma-commons 7.1.3-sk12 (+138 was on
+7.1.3-sk4). Covers builds +139 to +141.
+
+#### File dialog and share dialog
+- **Only the black-yellow dialogs, never a system one.** The file dialog and the share dialog now come from
+  shiroikuma-commons, where every sister app uses the same two; this app's own copies of them are gone.
+- **Import and export of blocked numbers** open the file dialog instead of Android's picker, and **“Invite friends”** on the
+  About page opens the share dialog instead of the system's sheet.
+- **Without the access to all files, the file dialog asks for it each time.** “Not now” closes it, and nothing is chosen.
+  Android's picker no longer takes its place.
+- **A file name that is taken gets a number** when a backup is exported into the backup directory, for example `x (1).zip`,
+  and the message after the export shows the name the file really got.
+- What was set stays: the colours of the two dialogs, also those in an older backup, the order, links and edits of the share
+  pills, the arrangement of the filters, and the tag list.
+
+#### Also
+- The action in a snackbar, such as Undo, is a pill of normal height that stands clear inside the bar.
+
+### Upstream Fossify Phone
+
+Nothing new: the base is still `b41e524c` (2026-11-18).
+
 ## 1.11.1+2026-11-18.01-51.gb41e524c+138 — 2027-01-01
 
 ### 白い熊 電話

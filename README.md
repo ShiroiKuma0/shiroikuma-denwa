@@ -10,7 +10,7 @@ A fork of [Fossify Phone](https://github.com/FossifyOrg/Phone) with **major addi
 
 Installs **side‑by‑side** with Fossify Phone (app id `shiroikuma.denwa`).
 
-**📥 Latest release: [`1.11.1+2026-11-18.01-51.gb41e524c+138`](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases)
+**📥 Latest release: [`1.11.1+2026-11-18.01-51.gb41e524c+141`](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-denwa/releases)
 
 </div>
 
@@ -181,11 +181,11 @@ Pick a backup directory once and the page tells you, every time you open it, whe
 
 ---
 
-## 📂 Its own file dialog and share dialog
+## 📂 Our own file dialog and share dialog — everywhere
 
-Backups, call histories, fonts and diagnostics are saved and opened in the app's **own file dialog**: real paths, all storages, the directories used last, five ways to show the list, and a **search** by name, tags or regular expression through everything below. Without the access to all files, Android's picker takes its place.
+Backups, call histories, blocked numbers, fonts and diagnostics are saved and opened in **our own file dialog**, never in Android's picker: real paths, all storages, the directories used last, five ways to show the list, and a **search** by name, tags or regular expression through everything below.
 
-Diagnostics are shared through its **own share dialog**: one pill for each app, in your order, with direct targets in the sister apps. Every pill can have its own name, icon and colours.
+What is shared goes through **our own share dialog**, never the system's sheet: one pill for each app, in your order, with direct targets in the sister apps. Every pill can have its own name, icon and colours. Both dialogs are the same in every sister app built on our Commons.
 
 ---
 
